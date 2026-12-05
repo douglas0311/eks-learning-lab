@@ -35,9 +35,16 @@ Si deploy falla después de crear recursos, puede haber infraestructura parcial.
 ## Qué prueba el smoke
 Genera un PDF ficticio con una clave conocida, lo carga en S3, invoca ingesta, exige éxito de aplicación (no solo HTTP), abre la web y consulta desde `/api/query`. Exige fragmentos, generación completada y la clave en la respuesta. Los reintentos son consultas de lectura acotadas. No constituye una evaluación exhaustiva de calidad ni una prueba del corpus real.
 
+## Trazas de consulta (TRACE)
+Cada consulta que pasa la validación escribe una sola línea `TRACE {json}` en el log de la Lambda de consulta, incluso si falla. Siempre incluye: `request_id`, `ts`, huella de la pregunta (`question_sha256_12`), longitud, huella del usuario (`user_sha256_12`, si la petición trae `user_id`), `top_k`, modelos, resultado (`outcome`), última etapa alcanzada (`stage`), tiempos por etapa (`timings_ms`), `total_ms`, y por cada chunk recuperado: `rank`, `key`, `distance`, documento, encabezado y tamaño. Con `log_trace = true` (activo en `infra/rag`) añade además la pregunta, el texto de cada chunk y la respuesta. Apagarlo para cualquier dato que no sea ficticio.
+
+`user_id` es opcional (1 a 64 caracteres); nunca se registra en claro.
+
 ## Límites explícitos
 - Mantiene la API pública del prototipo, sin autenticación. El smoke usa únicamente datos ficticios. No cargar notas privadas de OneNote antes de resolver el control de acceso.
-- Ingesta actual PDF. Markdown y sincronización OneNote/GitHub siguen pendientes y no se anuncian como implementadas.
+- Ingesta actual: PDF y Markdown (`.md`). Sincronización OneNote/GitHub sigue pendiente y no se anuncia como implementada. Otras extensiones se omiten con un mensaje claro.
+- Chunking: PDF usa ventana fija (800/200). Markdown se divide por encabezado `##`; cada chunk empieza con `Título > Encabezado`, y las secciones largas se parten por párrafos hasta `MD_MAX_CHARS` (1000). El límite es bajo a propósito: el índice no declara `chunk_text` como non-filterable, y un índice CLASSIC admite 2 KB de metadatos filtrables por vector. Cambiar eso exige recrear el índice.
+- Los metadatos de cada vector ahora incluyen `source_type` (`pdf`|`md`) y, en Markdown, `heading`. `page_count` solo existe en PDF.
 - Gateway 29 segundos frente a Lambda 120: una consulta lenta puede fallar en el gateway y continuar en Lambda. El smoke debe detectar fallos de esta ruta; no se elevó el timeout silenciosamente.
 - Logs Lambda con retención de 7 días. La correlación de éxito entre ID de API y Lambda aún no se implementa; no asumir que ambos IDs coinciden.
 - Los permisos se validaron como propuesta; el primer plan/deploy desde Actions comprobará la identidad OIDC real. No se ejecutó apply durante la preparación.

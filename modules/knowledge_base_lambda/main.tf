@@ -5,11 +5,11 @@
 #   - CloudWatch Log Group (explicit, with retention)
 #   - IAM execution role + inline runtime policy
 #     Phase 4 additions: Bedrock InvokeModel, S3 Vectors PutVectors/GetIndex
-#   - Lambda deployment package (archive_file — handler.py only)
+#   - Lambda deployment package (archive_file — handler.py + chunking.py)
 #   - Lambda layer (pypdf — built externally, referenced via local ZIP)
 #   - Lambda function (Terraform-managed)
 #   - Lambda resource-based permission (S3 → Lambda invoke)
-#   - S3 bucket notification (ObjectCreated, .pdf suffix)
+#   - S3 bucket notification (ObjectCreated, .pdf and .md suffixes)
 # -----------------------------------------------------------------------
 
 # -----------------------------------------------------------------------
@@ -19,8 +19,17 @@
 # -----------------------------------------------------------------------
 data "archive_file" "lambda_zip" {
   type        = "zip"
-  source_file = "${path.module}/function/handler.py"
   output_path = "${path.module}/function/handler.zip"
+
+  source {
+    content  = file("${path.module}/function/handler.py")
+    filename = "handler.py"
+  }
+
+  source {
+    content  = file("${path.module}/function/chunking.py")
+    filename = "chunking.py"
+  }
 }
 
 # -----------------------------------------------------------------------
@@ -217,6 +226,7 @@ resource "aws_lambda_function" "ingestor" {
       EMBEDDING_DIMENSIONS = tostring(var.embedding_dimensions)
       CHUNK_SIZE           = "800"
       CHUNK_OVERLAP        = "200"
+      MD_MAX_CHARS         = "1000"
     }
   }
 
@@ -251,7 +261,9 @@ resource "aws_lambda_permission" "allow_s3_invoke" {
 
 # -----------------------------------------------------------------------
 # S3 bucket notification
-# Triggers Lambda on every ObjectCreated event for .pdf objects.
+# Triggers Lambda on every ObjectCreated event for .pdf and .md objects.
+# The two filters use different suffixes, so they never overlap (S3 rejects
+# overlapping notification filters that target the same event type).
 # aws_s3_bucket_notification is atomic — it replaces the full notification
 # config for the bucket. Only one such resource should manage this bucket.
 # -----------------------------------------------------------------------
@@ -262,6 +274,12 @@ resource "aws_s3_bucket_notification" "pdf_upload" {
     lambda_function_arn = aws_lambda_function.ingestor.arn
     events              = ["s3:ObjectCreated:*"]
     filter_suffix       = ".pdf"
+  }
+
+  lambda_function {
+    lambda_function_arn = aws_lambda_function.ingestor.arn
+    events              = ["s3:ObjectCreated:*"]
+    filter_suffix       = ".md"
   }
 
   depends_on = [aws_lambda_permission.allow_s3_invoke]

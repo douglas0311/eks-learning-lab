@@ -17,7 +17,9 @@ h = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h)
 
 
-class HandlerTests(unittest.TestCase):
+class HandlerBase(unittest.TestCase):
+    """Shared stubs and helpers; holds no tests of its own."""
+
     def setUp(self):
         self.context = SimpleNamespace(aws_request_id="test-request")
         self.embedding = [0.125] * 1024
@@ -67,6 +69,8 @@ class HandlerTests(unittest.TestCase):
             "distanceMetric": "cosine",
         }, self.query_params())
 
+
+class HandlerTests(HandlerBase):
     def test_invalid_inputs_do_not_call_aws(self):
         for event in [None, [], {}, {"question": None}, {"question": 5}, {"question": " \n"}, {"question": "x" * 20001}]:
             with self.subTest(event_type=type(event)):
@@ -217,6 +221,95 @@ class HandlerTests(unittest.TestCase):
             "context": [{"source_id": 1, "text": "Scheduler reported insufficient CPU."}],
         })
         self.assertEqual(answer, h.INSUFFICIENT_CONTEXT)
+
+
+class TraceTests(HandlerBase):
+    """The TRACE line is always diagnostic; private text appears only when LOG_TRACE is on."""
+
+    def trace_from(self, logs):
+        lines = [line for line in logs.output if "TRACE " in line]
+        self.assertEqual(len(lines), 1, "exactly one TRACE line per request")
+        return json.loads(lines[0].split("TRACE ", 1)[1])
+
+    def test_trace_is_diagnostic_but_private_by_default(self):
+        self.add_retrieval()
+        self.add_generation()
+        with patch.object(h, "LOG_TRACE", False), self.assertLogs(level="INFO") as logs:
+            h.handler({"question": "PRIVATE QUESTION", "user_id": "alice@example.com"}, self.context)
+        trace = self.trace_from(logs)
+        self.assertEqual(trace["request_id"], "test-request")
+        self.assertEqual(trace["outcome"], "completed")
+        self.assertEqual(trace["stage"], "generation")
+        self.assertEqual(trace["top_k"], 3)
+        self.assertEqual(len(trace["question_sha256_12"]), 12)
+        self.assertEqual(len(trace["user_sha256_12"]), 12)
+        self.assertEqual(set(trace["timings_ms"]), {"embedding", "retrieval", "generation"})
+        self.assertEqual(trace["retrieved"][0]["rank"], 1)
+        self.assertEqual(trace["retrieved"][0]["key"], "chunk-0")
+        self.assertEqual(trace["retrieved"][0]["distance"], 0.2)
+        self.assertEqual(trace["retrieved"][0]["document_name"], "runbook.pdf")
+        self.assertFalse(trace["model_declined"])
+        joined = "\n".join(logs.output)
+        for secret in ("PRIVATE", "alice@example.com"):
+            self.assertNotIn(secret, joined)
+        for private_field in ("question", "answer"):
+            self.assertNotIn(private_field, trace)
+        self.assertNotIn("chunk_text", trace["retrieved"][0])
+
+    def test_trace_includes_text_when_enabled(self):
+        self.add_retrieval()
+        self.add_generation()
+        with patch.object(h, "LOG_TRACE", True), self.assertLogs(level="INFO") as logs:
+            h.handler({"question": "PRIVATE QUESTION"}, self.context)
+        trace = self.trace_from(logs)
+        self.assertEqual(trace["question"], "PRIVATE QUESTION")
+        self.assertEqual(trace["answer"], "PRIVATE ANSWER [1]")
+        self.assertEqual(trace["retrieved"][0]["chunk_text"], "PRIVATE CHUNK")
+
+    def test_trace_flags_a_refusal(self):
+        self.add_retrieval()
+        self.add_generation(answer=h.INSUFFICIENT_CONTEXT)
+        with self.assertLogs(level="INFO") as logs:
+            h.handler({"question": "PRIVATE QUESTION"}, self.context)
+        self.assertTrue(self.trace_from(logs)["model_declined"])
+
+    def test_trace_on_empty_index(self):
+        self.add_embedding()
+        self.vectors.add_response("query_vectors", {"vectors": [], "distanceMetric": "cosine"}, self.query_params())
+        with self.assertLogs(level="INFO") as logs:
+            h.handler({"question": "PRIVATE QUESTION"}, self.context)
+        trace = self.trace_from(logs)
+        self.assertEqual(trace["outcome"], "skipped_empty_context")
+        self.assertEqual(trace["retrieved"], [])
+        self.assertNotIn("generation", trace["timings_ms"])
+
+    def test_trace_records_failing_stage(self):
+        self.add_embedding()
+        self.vectors.add_client_error("query_vectors", service_error_code="AccessDeniedException", service_message="PRIVATE CHUNK", expected_params=self.query_params())
+        with self.assertLogs(level="INFO") as logs:
+            h.handler({"question": "PRIVATE QUESTION"}, self.context)
+        trace = self.trace_from(logs)
+        self.assertEqual(trace["outcome"], "error")
+        self.assertEqual(trace["stage"], "vector_query")
+        self.assertEqual(trace["error_code"], "AccessDeniedException")
+        self.assertNotIn("PRIVATE", "\n".join(logs.output))
+
+    def test_same_question_gets_the_same_fingerprint(self):
+        fingerprints = []
+        for _ in range(2):
+            self.add_embedding()
+            self.vectors.add_response("query_vectors", {"vectors": [], "distanceMetric": "cosine"}, self.query_params())
+            with self.assertLogs(level="INFO") as logs:
+                h.handler({"question": "PRIVATE QUESTION"}, self.context)
+            fingerprints.append(self.trace_from(logs)["question_sha256_12"])
+        self.assertEqual(fingerprints[0], fingerprints[1])
+
+    def test_invalid_user_id_is_rejected_without_calling_aws(self):
+        for bad in (5, "", "x" * 65, ["a"]):
+            with self.subTest(user_id=bad):
+                result = h.handler({"question": "ok", "user_id": bad}, self.context)
+                self.assertEqual(result["statusCode"], 400)
+                self.assertEqual(result["error"]["code"], "InvalidUserId")
 
 
 if __name__ == "__main__":

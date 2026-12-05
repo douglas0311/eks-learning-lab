@@ -53,6 +53,12 @@ variable "top_k" {
   }
 }
 
+variable "log_trace" {
+  description = "When true, the query Lambda also logs the question, retrieved chunk text and answer in its TRACE line. Lab data only: turn off for anything private."
+  type        = bool
+  default     = false
+}
+
 variable "log_retention_days" {
   description = "CloudWatch log retention in days."
   type        = number
