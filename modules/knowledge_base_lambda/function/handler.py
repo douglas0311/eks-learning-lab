@@ -1,6 +1,6 @@
 """
 Phase 4 — Knowledge Base Ingestion Pipeline
-Lambda handler: PDF extraction → chunking → Bedrock embeddings → S3 Vectors
+Lambda handler: PDF/Markdown → chunking → Bedrock embeddings → S3 Vectors
 
 Phase 3 responsibility (still present):
   - Receive S3 ObjectCreated event
@@ -13,6 +13,11 @@ Phase 4 additions:
   - Generate one embedding per chunk via Amazon Bedrock Titan Embed Text V2
   - Write vectors to S3 Vectors with deterministic keys (idempotent re-processing)
   - Store chunk text and source metadata alongside each vector
+
+Phase 6 additions:
+  - Accept Markdown (.md) as well as PDF
+  - Markdown is chunked by "##" heading; each chunk starts with "<title> > <heading>"
+  - Metadata gains source_type ("pdf" | "md") and heading
 
 Not implemented here (later phases):
   - Query / retrieval
@@ -29,10 +34,11 @@ import os
 import re
 import urllib.parse
 from io import BytesIO
-from typing import Generator
 
 import boto3
 from pypdf import PdfReader
+
+from chunking import Chunk, chunk_markdown, chunk_text
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -58,6 +64,17 @@ AWS_REGION: str = os.environ.get("AWS_DEFAULT_REGION", "us-east-1")
 # 200-char overlap preserves sentence context across chunk boundaries.
 CHUNK_SIZE: int = int(os.environ.get("CHUNK_SIZE", "800"))
 CHUNK_OVERLAP: int = int(os.environ.get("CHUNK_OVERLAP", "200"))
+
+# Markdown chunks target at most this many characters (header included).
+# Kept small on purpose: smaller chunks are cheaper to send to the LLM, and the
+# whole metadata payload of a vector (chunk text + source fields) must fit within
+# the 2 KB filterable-metadata limit of a CLASSIC S3 Vectors index, because this
+# index does not mark chunk_text as non-filterable.
+MD_MAX_CHARS: int = int(os.environ.get("MD_MAX_CHARS", "1000"))
+# Warn when the serialized metadata gets close to the 2,048-byte limit.
+METADATA_WARN_BYTES: int = 1800
+
+SUPPORTED_EXTENSIONS = {".pdf": "pdf", ".md": "md"}
 
 # ---------------------------------------------------------------------------
 # AWS clients — initialised outside the handler for connection reuse across
@@ -119,40 +136,6 @@ def extract_text_from_pdf(pdf_bytes: bytes, object_key: str) -> tuple[str, int]:
         len(full_text),
     )
     return full_text, page_count
-
-
-# ---------------------------------------------------------------------------
-# Chunking
-# ---------------------------------------------------------------------------
-
-def chunk_text(
-    text: str,
-    chunk_size: int = CHUNK_SIZE,
-    overlap: int = CHUNK_OVERLAP,
-) -> Generator[str, None, None]:
-    """
-    Yield fixed-size overlapping text chunks.
-
-    Strategy: slide a window of `chunk_size` characters across the text,
-    advancing by `(chunk_size - overlap)` characters each step.
-    Chunks are trimmed of leading/trailing whitespace and empty chunks are
-    skipped.
-
-    This is intentionally simple — the goal for Phase 4 is a working
-    pipeline, not optimised chunking.
-    """
-    if chunk_size <= overlap:
-        raise ValueError("chunk_size must be greater than overlap")
-
-    step = chunk_size - overlap
-    start = 0
-
-    while start < len(text):
-        end = start + chunk_size
-        chunk = text[start:end].strip()
-        if chunk:
-            yield chunk
-        start += step
 
 
 # ---------------------------------------------------------------------------
@@ -337,38 +320,65 @@ def handler(event: dict, context) -> dict:  # noqa: ANN001
     }
 
 
+def _source_type(object_key: str) -> str:
+    """Map the object key's extension to a supported source type."""
+    extension = os.path.splitext(object_key.lower())[1]
+    try:
+        return SUPPORTED_EXTENSIONS[extension]
+    except KeyError:
+        raise ValueError(
+            f"Unsupported file type {extension or '(none)'!r} for {object_key}; "
+            f"supported: {', '.join(sorted(SUPPORTED_EXTENSIONS))}"
+        ) from None
+
+
+def _load_chunks(
+    source_type: str, body: bytes, object_key: str, doc_name: str
+) -> tuple[list[Chunk], int | None]:
+    """Turn the raw object bytes into chunks. Returns (chunks, page_count or None)."""
+    if source_type == "pdf":
+        full_text, page_count = extract_text_from_pdf(body, object_key)
+        return [Chunk(text=t) for t in chunk_text(full_text, CHUNK_SIZE, CHUNK_OVERLAP)], page_count
+
+    # Markdown: UTF-8 (a BOM is tolerated). Anything else is a skippable data error.
+    try:
+        text = body.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{object_key} is not valid UTF-8: {exc}") from exc
+    fallback_title = os.path.splitext(doc_name)[0]
+    return chunk_markdown(text, fallback_title, MD_MAX_CHARS), None
+
+
 def _process_document(bucket_name: str, object_key: str) -> dict:
     """
-    Full ingestion pipeline for a single S3 object.
+    Full ingestion pipeline for a single S3 object (PDF or Markdown).
 
     Returns a summary dict with chunk and vector counts.
     """
+    source_type = _source_type(object_key)
+    doc_name = object_key.split("/")[-1]
+
     # ------------------------------------------------------------------
-    # Step 1: Download PDF
+    # Step 1: Download
     # ------------------------------------------------------------------
-    logger.info("Downloading PDF | bucket=%s | key=%s", bucket_name, object_key)
-    s3_response = s3_client.get_object(Bucket=bucket_name, Key=object_key)
-    pdf_bytes = s3_response["Body"].read()
     logger.info(
-        "Download complete | key=%s | bytes=%d", object_key, len(pdf_bytes)
+        "Downloading document | bucket=%s | key=%s | source_type=%s",
+        bucket_name, object_key, source_type,
     )
+    body = s3_client.get_object(Bucket=bucket_name, Key=object_key)["Body"].read()
+    logger.info("Download complete | key=%s | bytes=%d", object_key, len(body))
 
     # ------------------------------------------------------------------
-    # Step 2: Extract text
+    # Step 2 + 3: Extract text and chunk (strategy depends on source type)
     # ------------------------------------------------------------------
-    full_text, page_count = extract_text_from_pdf(pdf_bytes, object_key)
-
-    # ------------------------------------------------------------------
-    # Step 3: Chunk
-    # ------------------------------------------------------------------
-    chunks = list(chunk_text(full_text))
+    chunks, page_count = _load_chunks(source_type, body, object_key, doc_name)
     chunk_count = len(chunks)
     logger.info(
-        "Chunking complete | key=%s | chunks=%d | chunk_size=%d | overlap=%d",
+        "Chunking complete | key=%s | source_type=%s | chunks=%d | max_chunk_chars=%d",
         object_key,
+        source_type,
         chunk_count,
-        CHUNK_SIZE,
-        CHUNK_OVERLAP,
+        max((len(c.text) for c in chunks), default=0),
     )
 
     if chunk_count == 0:
@@ -377,12 +387,9 @@ def _process_document(bucket_name: str, object_key: str) -> dict:
     # ------------------------------------------------------------------
     # Step 4 + 5: Embed each chunk and prepare PutVectors payloads
     # ------------------------------------------------------------------
-    # Derive a stable document name for metadata (basename without extension).
-    doc_name = object_key.split("/")[-1]
-
     vectors: list[dict] = []
 
-    for chunk_index, chunk_text_value in enumerate(chunks):
+    for chunk_index, chunk in enumerate(chunks):
         logger.info(
             "Embedding chunk | key=%s | chunk=%d/%d",
             object_key,
@@ -390,27 +397,37 @@ def _process_document(bucket_name: str, object_key: str) -> dict:
             chunk_count,
         )
 
-        embedding = embed_text(chunk_text_value)
+        embedding = embed_text(chunk.text)
+
+        # Metadata stored alongside each vector: enough to identify the source and
+        # to retrieve the chunk text for answer generation without another S3 call.
+        metadata: dict = {
+            "source_bucket": bucket_name,
+            "source_key": object_key,
+            "document_name": doc_name,
+            "source_type": source_type,
+            "chunk_index": chunk_index,
+            "chunk_total": chunk_count,
+            # Truncated to stay within S3 Vectors metadata size limits.
+            "chunk_text": chunk.text[:2000],
+        }
+        if page_count is not None:
+            metadata["page_count"] = page_count
+        if chunk.heading:
+            metadata["heading"] = chunk.heading
+
+        metadata_bytes = len(json.dumps(metadata, ensure_ascii=False).encode("utf-8"))
+        if metadata_bytes > METADATA_WARN_BYTES:
+            logger.warning(
+                "Metadata close to the 2 KB filterable limit | key=%s | chunk=%d | bytes=%d",
+                object_key, chunk_index, metadata_bytes,
+            )
 
         vectors.append(
             {
                 "key": vector_key(object_key, chunk_index),
                 "data": {"float32": embedding},
-                # Metadata stored alongside each vector.
-                # Kept minimal: enough to identify the source document and
-                # retrieve the chunk text for answer generation in Phase 5.
-                "metadata": {
-                    "source_bucket": bucket_name,
-                    "source_key": object_key,
-                    "document_name": doc_name,
-                    "chunk_index": chunk_index,
-                    "chunk_total": chunk_count,
-                    "page_count": page_count,
-                    # Chunk text is stored here so Phase 5 retrieval does not
-                    # need a separate S3 round-trip.  Truncated to 2000 chars
-                    # to stay within S3 Vectors metadata size limits (~4KB).
-                    "chunk_text": chunk_text_value[:2000],
-                },
+                "metadata": metadata,
             }
         )
 
@@ -420,9 +437,9 @@ def _process_document(bucket_name: str, object_key: str) -> dict:
     put_vectors(vectors)
 
     logger.info(
-        "Ingestion complete | key=%s | pages=%d | chunks=%d | vectors_written=%d",
+        "Ingestion complete | key=%s | source_type=%s | chunks=%d | vectors_written=%d",
         object_key,
-        page_count,
+        source_type,
         chunk_count,
         len(vectors),
     )
@@ -430,6 +447,7 @@ def _process_document(bucket_name: str, object_key: str) -> dict:
     return {
         "key": object_key,
         "status": "ok",
+        "source_type": source_type,
         "pages": page_count,
         "chunks": chunk_count,
         "vectors_written": len(vectors),

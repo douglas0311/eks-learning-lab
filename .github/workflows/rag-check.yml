@@ -25,6 +25,7 @@ jobs:
           python -m pip install pypdf==4.3.1 --target "$RUNNER_TEMP/pdf-layer/python"
           python -m zipfile -c "$GITHUB_WORKSPACE/modules/knowledge_base_lambda/layer/pypdf-layer.zip" "$RUNNER_TEMP/pdf-layer/python"
           python -m unittest discover -s modules/knowledge_base_query/tests -v
+          python -m unittest discover -s modules/knowledge_base_lambda/tests -v
           bash -n scripts/rag/smoke.sh
           for root in infra/rag-data infra/rag; do
             terraform -chdir="$root" fmt -check

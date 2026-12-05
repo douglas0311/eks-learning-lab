@@ -47,6 +47,7 @@ module "query" {
   function_name      = "rag-interview-lab-query"
   vector_bucket_name = module.vectors.vector_bucket_name
   vector_index_name  = module.vectors.vector_index_name
+  log_trace          = true
 }
 output "source_bucket" { value = "rag-interview-lab-knowledge-source" }
 output "query_function" { value = module.query.function_name }
