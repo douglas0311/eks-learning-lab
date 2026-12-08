@@ -53,6 +53,12 @@ variable "top_k" {
   }
 }
 
+variable "default_source_prefix" {
+  description = "Only search vectors whose source_key starts with this prefix (empty = whole index). A request can override it with source_prefix."
+  type        = string
+  default     = ""
+}
+
 variable "log_trace" {
   description = "When true, the query Lambda also logs the question, retrieved chunk text and answer in its TRACE line. Lab data only: turn off for anything private."
   type        = bool

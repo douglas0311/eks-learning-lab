@@ -122,6 +122,7 @@ resource "aws_lambda_function" "query" {
       GENERATION_MODEL_ID   = var.generation_model_id
       GENERATION_MAX_TOKENS = tostring(var.generation_max_tokens)
       LOG_TRACE             = tostring(var.log_trace)
+      DEFAULT_SOURCE_PREFIX = var.default_source_prefix
     }
   }
 

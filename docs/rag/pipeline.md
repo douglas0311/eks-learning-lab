@@ -40,6 +40,11 @@ Cada consulta que pasa la validación escribe una sola línea `TRACE {json}` en 
 
 `user_id` es opcional (1 a 64 caracteres); nunca se registra en claro.
 
+## Aislamiento de corpus (source_prefix)
+El índice puede contener varios corpus. La Lambda de consulta aplica un pre-filtro `$startsWith` sobre `source_key`: `DEFAULT_SOURCE_PREFIX` (Terraform: `default_source_prefix`, en `infra/rag` = `labs/ledgerly/`) o, si la petición trae `source_prefix`, ese valor (cadena vacía = sin filtro). Se registra en el TRACE. Borrar un archivo del S3 **no** borra sus vectores: el ingestor solo reacciona a objetos nuevos, así que los vectores de documentos eliminados quedan huérfanos hasta un destroy (`force_destroy = true` en el módulo de vectores) o un borrado explícito.
+
+La respuesta de éxito incluye `request_id`, el mismo identificador que lleva la línea TRACE.
+
 ## Límites explícitos
 - Mantiene la API pública del prototipo, sin autenticación. El smoke usa únicamente datos ficticios. No cargar notas privadas de OneNote antes de resolver el control de acceso.
 - Ingesta actual: PDF y Markdown (`.md`). Sincronización OneNote/GitHub sigue pendiente y no se anuncia como implementada. Otras extensiones se omiten con un mensaje claro.
