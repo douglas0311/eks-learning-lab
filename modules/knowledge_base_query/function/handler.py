@@ -30,6 +30,11 @@ GENERATION_MAX_TOKENS = int(os.environ.get("GENERATION_MAX_TOKENS", "512"))
 # TRACE logging. Off by default: the question, chunk text and answer may be private.
 # Even when off, the TRACE line carries ids, hashes, ranks, distances and timings.
 LOG_TRACE = os.environ.get("LOG_TRACE", "false").strip().lower() == "true"
+# Restrict retrieval to vectors whose source_key starts with this prefix (S3 Vectors
+# "$startsWith" filter). Empty = search the whole index. A request may override it with
+# its own "source_prefix". This isolates one corpus (e.g. "labs/ledgerly/") in a shared index.
+DEFAULT_SOURCE_PREFIX = os.environ.get("DEFAULT_SOURCE_PREFIX", "")
+MAX_SOURCE_PREFIX_CHARS = 256
 INSUFFICIENT_CONTEXT = "The knowledge base does not contain enough information to answer this question."
 SYSTEM_PROMPT = (
     "You are a technical knowledge-base assistant. Use only facts explicitly supported by the supplied context. "
@@ -72,7 +77,7 @@ def embed_question(question: str) -> list[float]:
     return embedding
 
 
-def retrieve(embedding: list[float], top_k: int) -> tuple[list[dict], str]:
+def retrieve(embedding: list[float], top_k: int, source_prefix: str = "") -> tuple[list[dict], str]:
     params = {
         "vectorBucketName": VECTOR_BUCKET_NAME,
         "indexName": VECTOR_INDEX_NAME,
@@ -81,6 +86,9 @@ def retrieve(embedding: list[float], top_k: int) -> tuple[list[dict], str]:
         "returnMetadata": True,
         "returnDistance": True,
     }
+    if source_prefix:
+        # Pre-filter: S3 Vectors applies the metadata filter before the similarity search.
+        params["filter"] = {"source_key": {"$startsWith": source_prefix}}
     results = []
     seen_tokens = set()
     while True:
@@ -188,6 +196,9 @@ def handler(event, context) -> dict:
     user_id = event.get("user_id")
     if user_id is not None and (not isinstance(user_id, str) or not 1 <= len(user_id) <= 64):
         return {"statusCode": 400, "error": {"code": "InvalidUserId", "message": "user_id must be a string of 1 to 64 characters."}, "request_id": request_id}
+    source_prefix = event.get("source_prefix", DEFAULT_SOURCE_PREFIX)
+    if not isinstance(source_prefix, str) or len(source_prefix) > MAX_SOURCE_PREFIX_CHARS:
+        return {"statusCode": 400, "error": {"code": "InvalidSourcePrefix", "message": "source_prefix must be a string of at most 256 characters."}, "request_id": request_id}
     logger.info("Validation completed | request_id=%s | top_k=%d", request_id, top_k)
 
     started = time.perf_counter()
@@ -199,6 +210,7 @@ def handler(event, context) -> dict:
         # The raw user_id is never logged, only a fingerprint (enough to count distinct users).
         "user_sha256_12": _short_hash(user_id) if user_id else None,
         "top_k": top_k,
+        "source_prefix": source_prefix,
         "embedding_model": EMBEDDING_MODEL_ID,
         "generation_model": GENERATION_MODEL_ID,
         "stage": "embedding",
@@ -219,11 +231,11 @@ def handler(event, context) -> dict:
         stage = "vector_query"
         logger.info("Vector query started | request_id=%s | index=%s", request_id, VECTOR_INDEX_NAME)
         step = time.perf_counter()
-        results, metric = retrieve(embedding, top_k)
+        results, metric = retrieve(embedding, top_k, source_prefix)
         trace["timings_ms"]["retrieval"] = _elapsed_ms(step)
         trace["retrieved"] = _trace_results(results)
         logger.info("Retrieval completed | request_id=%s | matches=%d", request_id, len(results))
-        retrieval = {"question": question, "count": len(results), "distance_metric": metric, "results": results}
+        retrieval = {"request_id": request_id, "question": question, "count": len(results), "distance_metric": metric, "results": results}
         if not results:
             trace["outcome"] = "skipped_empty_context"
             logger.info("Request completed | request_id=%s | generation=skipped_empty_context", request_id)

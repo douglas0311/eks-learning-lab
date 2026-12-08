@@ -312,5 +312,72 @@ class TraceTests(HandlerBase):
                 self.assertEqual(result["error"]["code"], "InvalidUserId")
 
 
+class SourcePrefixTests(HandlerBase):
+    """Corpus isolation: an optional $startsWith pre-filter on source_key."""
+
+    PREFIX = "labs/ledgerly/"
+
+    def add_filtered_retrieval(self, flt, vectors=None):
+        self.add_embedding()
+        vectors = [{"key": "chunk-0", "distance": 0.2, "metadata": self.metadata}] if vectors is None else vectors
+        self.vectors.add_response("query_vectors", {"vectors": vectors, "distanceMetric": "cosine"}, self.query_params(**({"filter": flt} if flt else {})))
+
+    def test_no_filter_when_prefix_is_empty(self):
+        self.add_filtered_retrieval(None)
+        self.add_generation()
+        with patch.object(h, "DEFAULT_SOURCE_PREFIX", ""):
+            self.assertEqual(h.handler({"question": "PRIVATE QUESTION"}, self.context)["statusCode"], 200)
+        self.vectors.assert_no_pending_responses()
+
+    def test_default_prefix_is_applied(self):
+        self.add_filtered_retrieval({"source_key": {"$startsWith": self.PREFIX}})
+        self.add_generation()
+        with patch.object(h, "DEFAULT_SOURCE_PREFIX", self.PREFIX):
+            self.assertEqual(h.handler({"question": "PRIVATE QUESTION"}, self.context)["statusCode"], 200)
+        self.vectors.assert_no_pending_responses()
+
+    def test_request_prefix_overrides_the_default(self):
+        self.add_filtered_retrieval({"source_key": {"$startsWith": "other/"}})
+        self.add_generation()
+        with patch.object(h, "DEFAULT_SOURCE_PREFIX", self.PREFIX):
+            result = h.handler({"question": "PRIVATE QUESTION", "source_prefix": "other/"}, self.context)
+        self.assertEqual(result["statusCode"], 200)
+        self.vectors.assert_no_pending_responses()
+
+    def test_empty_request_prefix_disables_the_default_filter(self):
+        self.add_filtered_retrieval(None)
+        self.add_generation()
+        with patch.object(h, "DEFAULT_SOURCE_PREFIX", self.PREFIX):
+            self.assertEqual(h.handler({"question": "PRIVATE QUESTION", "source_prefix": ""}, self.context)["statusCode"], 200)
+        self.vectors.assert_no_pending_responses()
+
+    def test_invalid_prefix_is_rejected_without_calling_aws(self):
+        for bad in (5, None, ["labs/"], "x" * 257):
+            with self.subTest(source_prefix=bad):
+                result = h.handler({"question": "ok", "source_prefix": bad}, self.context)
+                self.assertEqual(result["statusCode"], 400)
+                self.assertEqual(result["error"]["code"], "InvalidSourcePrefix")
+
+    def test_trace_records_the_prefix(self):
+        self.add_filtered_retrieval({"source_key": {"$startsWith": self.PREFIX}})
+        self.add_generation()
+        with patch.object(h, "DEFAULT_SOURCE_PREFIX", self.PREFIX), self.assertLogs(level="INFO") as logs:
+            h.handler({"question": "PRIVATE QUESTION"}, self.context)
+        line = next(x for x in logs.output if "TRACE " in x)
+        self.assertEqual(json.loads(line.split("TRACE ", 1)[1])["source_prefix"], self.PREFIX)
+
+
+class RequestIdTests(HandlerBase):
+    def test_success_response_carries_the_request_id(self):
+        self.add_retrieval()
+        self.add_generation()
+        self.assertEqual(h.handler({"question": "PRIVATE QUESTION"}, self.context)["request_id"], "test-request")
+
+    def test_empty_retrieval_response_carries_the_request_id(self):
+        self.add_embedding()
+        self.vectors.add_response("query_vectors", {"vectors": [], "distanceMetric": "cosine"}, self.query_params())
+        self.assertEqual(h.handler({"question": "PRIVATE QUESTION"}, self.context)["request_id"], "test-request")
+
+
 if __name__ == "__main__":
     unittest.main()

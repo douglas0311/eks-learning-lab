@@ -40,14 +40,15 @@ module "ingest" {
   layer_zip_path     = "../../modules/knowledge_base_lambda/layer/pypdf-layer.zip"
 }
 module "query" {
-  source             = "../../modules/knowledge_base_query"
-  environment        = "lab"
-  aws_region         = "us-east-1"
-  aws_account_id     = "490224159848"
-  function_name      = "rag-interview-lab-query"
-  vector_bucket_name = module.vectors.vector_bucket_name
-  vector_index_name  = module.vectors.vector_index_name
-  log_trace          = true
+  source                = "../../modules/knowledge_base_query"
+  environment           = "lab"
+  aws_region            = "us-east-1"
+  aws_account_id        = "490224159848"
+  function_name         = "rag-interview-lab-query"
+  vector_bucket_name    = module.vectors.vector_bucket_name
+  vector_index_name     = module.vectors.vector_index_name
+  log_trace             = true
+  default_source_prefix = "labs/ledgerly/"
 }
 output "source_bucket" { value = "rag-interview-lab-knowledge-source" }
 output "query_function" { value = module.query.function_name }
