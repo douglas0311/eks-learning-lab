@@ -21,9 +21,10 @@ jq -e 'has("FunctionError") | not' "$TMP/invoke.json"
 jq -e '.statusCode == 200 and (.body | fromjson | .results | length > 0 and all(.status == "ok"))' "$TMP/ingest.json"
 curl --fail --silent --show-error "$URL/" > "$TMP/index.html"
 grep -q 'Engineering Knowledge Base' "$TMP/index.html"
+# The query Lambda filters on labs/ledgerly/ by default; the fixture lives under smoke/, so ask for that prefix explicitly.
 # Bounded retries are read-only queries; never retry an infrastructure apply blindly.
 for attempt in 1 2 3 4 5 6; do
-  CODE=$(curl --silent --show-error --max-time 40 -o "$TMP/answer.json" -w '%{http_code}' "$URL/api/query" -H 'Content-Type: application/json' -d '{"question":"What is the recovery code for fictional project Cedar?"}')
+  CODE=$(curl --silent --show-error --max-time 40 -o "$TMP/answer.json" -w '%{http_code}' "$URL/api/query" -H 'Content-Type: application/json' -d '{"question":"What is the recovery code for fictional project Cedar?","source_prefix":"smoke/"}')
   if [ "$CODE" = 200 ] && jq -e '.statusCode == 200 and .count > 0 and .generation_status == "completed" and (.answer | contains("CEDAR-731"))' "$TMP/answer.json" > /dev/null; then
     echo "RAG smoke passed: website, retrieval and grounded fixture answer. $URL" >> "$GITHUB_STEP_SUMMARY"
     exit 0
