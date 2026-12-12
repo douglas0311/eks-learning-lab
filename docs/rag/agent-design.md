@@ -39,13 +39,13 @@ Deterministic rules first.
 
 The LLM judge handles doubtful cases and compares the answer with `ground_truth`.
 
-**Open problem.** "The right document was retrieved" is not the same as "the right chunk was retrieved" (see Q06). The rule must check the chunk text against the key facts of the ground truth. That needs `LOG_TRACE=true` so the chunk text is in the log.
+**Open problem.** "The right document was retrieved" is not the same as "the right chunk was retrieved" (see Q06). The rule must check the chunk text against the key facts of the ground truth. The chunk text comes from `get_chunks`, which reads it from the index.
 
 ## Planned tools
 | Tool | Purpose |
 | --- | --- |
 | `get_trace(request_id)` | Fetch the TRACE line for one request from CloudWatch Logs |
-| `get_chunks(request_id)` | Return the retrieved chunks with text, rank and distance |
+| `get_chunks(request_id)` | Return the retrieved chunks with text, rank and distance. Reads the chunk keys from the TRACE and the text from the index (`GetVectors`), so it does not depend on `LOG_TRACE` |
 | `search_logs(window, question_hash, user_hash)` | Find related requests |
 | `rerun(question, variant)` | Ask a variant question to test a hypothesis |
 | `compare_runs(run_a, run_b)` | Compare two evaluation runs, before and after a fix |
@@ -67,7 +67,6 @@ Locally first: a Python CLI that calls Bedrock with tools and reads CloudWatch L
 
 ## Backlog
 - Stop `run_eval.py` with a clear message when every call fails, instead of saving a file of errors.
-- Put `eval-set.json` and `run_eval.py` under version control in this repository.
 - Investigate why the deploy smoke test fails after the prefix change; the deployed system itself worked when tested.
 - Delete vectors when an S3 object is removed (handle `ObjectRemoved`).
 - Mark `chunk_text` as non-filterable metadata; this needs the index to be recreated.

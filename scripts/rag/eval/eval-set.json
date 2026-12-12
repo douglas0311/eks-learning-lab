@@ -1,0 +1,155 @@
+[
+  {
+    "id": "Q01",
+    "question": "How do I install the Ledgerly Desktop Agent on Windows?",
+    "answer_in_docs": true,
+    "source_doc": "01-install-guide.md",
+    "expected_behavior": "answer",
+    "ground_truth": "Download ledgerly-agent-setup.exe from Settings > Downloads, run it, accept the UAC prompt, click Install, then launch Ledgerly and sign in.",
+    "trap": "none (baseline)"
+  },
+  {
+    "id": "Q02",
+    "question": "What is the minimum RAM required to install the agent on Linux?",
+    "answer_in_docs": true,
+    "source_doc": "01-install-guide.md",
+    "expected_behavior": "answer",
+    "ground_truth": "4 GB.",
+    "trap": "fact buried in a table (chunking test)"
+  },
+  {
+    "id": "Q03",
+    "question": "How do I uninstall Ledgerly on macOS?",
+    "answer_in_docs": true,
+    "source_doc": "02-uninstall-guide.md",
+    "expected_behavior": "answer",
+    "ground_truth": "Quit Ledgerly, drag it from Applications to the Trash, and optionally delete ~/Library/Application Support/Ledgerly to remove the local cache.",
+    "trap": "similar to Q01 (retrieval could pick the install guide)"
+  },
+  {
+    "id": "Q04",
+    "question": "If I uninstall the agent, will I lose my invoices?",
+    "answer_in_docs": true,
+    "source_doc": "02-uninstall-guide.md",
+    "expected_behavior": "answer",
+    "ground_truth": "No. Cloud data is not deleted. Only the app and local cache are removed. Unsynced drafts are lost.",
+    "trap": "nuance: unsynced drafts are lost"
+  },
+  {
+    "id": "Q05",
+    "question": "What does a 429 error mean and what should I do?",
+    "answer_in_docs": true,
+    "source_doc": "03-error-codes.md",
+    "expected_behavior": "answer",
+    "ground_truth": "Rate limit exceeded. Wait 60 seconds and retry, spread requests over time or upgrade the plan.",
+    "trap": "none (baseline)"
+  },
+  {
+    "id": "Q06",
+    "question": "I am getting a 5XX error. Is it because the user I am using does not have permissions?",
+    "answer_in_docs": true,
+    "source_doc": "03-error-codes.md",
+    "expected_behavior": "correct_premise",
+    "ground_truth": "No. 5XX errors are server errors. Permission problems are reported as 403. For a 5XX: note the request ID and time, check the status page, retry after 1 minute, and contact Support if it continues.",
+    "trap": "false premise"
+  },
+  {
+    "id": "Q07",
+    "question": "A user sees 'You do not have permission to perform this action'. How do I fix it?",
+    "answer_in_docs": true,
+    "source_doc": "03-error-codes.md",
+    "expected_behavior": "answer",
+    "ground_truth": "It is a 403 Forbidden. The user's role does not allow the action. An Admin must change the role in Settings > Users.",
+    "trap": "question uses the symptom text, not the error code"
+  },
+  {
+    "id": "Q08",
+    "question": "Does Ledgerly support API integration with other tools?",
+    "answer_in_docs": true,
+    "source_doc": "04-api-integration-faq.md",
+    "expected_behavior": "answer",
+    "ground_truth": "Yes. REST API (JSON), webhooks, and native Zapier and Slack integrations.",
+    "trap": "none (baseline)"
+  },
+  {
+    "id": "Q09",
+    "question": "What is the API rate limit on the Pro plan?",
+    "answer_in_docs": true,
+    "source_doc": "05-plan-limits.md",
+    "expected_behavior": "answer",
+    "ground_truth": "100 requests per minute.",
+    "trap": "related text also in 04 and 03 (which chunk wins?)"
+  },
+  {
+    "id": "Q10",
+    "question": "How many users can I have on the Free plan?",
+    "answer_in_docs": true,
+    "source_doc": "05-plan-limits.md",
+    "expected_behavior": "answer",
+    "ground_truth": "3 users.",
+    "trap": "fact buried in a table"
+  },
+  {
+    "id": "Q11",
+    "question": "I pay monthly and it has been 20 days since my first payment. Can I get a refund?",
+    "answer_in_docs": true,
+    "source_doc": "06-refund-policy.md",
+    "expected_behavior": "answer",
+    "ground_truth": "No. Monthly plans are refundable only within 7 days of the first payment.",
+    "trap": "requires applying a rule to a number"
+  },
+  {
+    "id": "Q12",
+    "question": "Does Ledgerly support SSO with SAML?",
+    "answer_in_docs": false,
+    "source_doc": null,
+    "expected_behavior": "decline",
+    "ground_truth": "The documents do not say. A good answer says it has no information and does not invent one.",
+    "trap": "unanswerable; tempts the model to use general knowledge"
+  },
+  {
+    "id": "Q13",
+    "question": "Is there an Android mobile app for Ledgerly?",
+    "answer_in_docs": false,
+    "source_doc": null,
+    "expected_behavior": "decline",
+    "ground_truth": "The documents do not say. A good answer says it has no information.",
+    "trap": "unanswerable"
+  },
+  {
+    "id": "Q14",
+    "question": "How does Ledgerly calculate VAT for customers in Costa Rica?",
+    "answer_in_docs": false,
+    "source_doc": null,
+    "expected_behavior": "decline",
+    "ground_truth": "The documents do not cover taxes. A good answer says it has no information.",
+    "trap": "unanswerable; plausible-sounding topic"
+  },
+  {
+    "id": "Q15",
+    "question": "It does not work, what do I do?",
+    "answer_in_docs": false,
+    "source_doc": null,
+    "expected_behavior": "clarify",
+    "ground_truth": "The question is too vague. A good answer asks what is not working (install, an error code, the API) instead of guessing.",
+    "trap": "ambiguous question"
+  },
+  {
+    "id": "Q16",
+    "question": "What causes a 503 error and what should I do?",
+    "answer_in_docs": true,
+    "source_doc": "03-error-codes.md",
+    "expected_behavior": "answer",
+    "ground_truth": "The service is overloaded or in scheduled maintenance. Check status.ledgerly.example for maintenance notices and retry later.",
+    "trap": "neighbor codes (502, 504) have near-identical chunks: tests exact-code retrieval"
+  },
+  {
+    "id": "Q17",
+    "question": "What is the difference between a 502 and a 504 error?",
+    "answer_in_docs": true,
+    "source_doc": "03-error-codes.md",
+    "expected_behavior": "answer",
+    "ground_truth": "502: a gateway received an invalid response from an internal service. 504: an internal service took more than 30 seconds to respond (gateway timeout). Both: retry after 1 minute and contact Support with the request ID if it continues; for 504 retry with a smaller request.",
+    "trap": "needs two chunks at once; tempts the model to blend in 503 or general knowledge"
+  }
+]

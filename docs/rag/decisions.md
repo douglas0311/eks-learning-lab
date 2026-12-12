@@ -40,9 +40,10 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
 - **Why:** Fastest to iterate, no extra infrastructure, nothing to pay for while it is idle.
 
 ## D8. Judge: rules first, an LLM only for doubtful cases
-- **Status:** Proposed (not confirmed yet)
+- **Status:** Accepted
 - **Decision:** Deterministic rules classify what they can; an LLM judge handles answers the rules cannot decide, such as a correct answer followed by a contradictory disclaimer.
 - **Why:** Rules are free, repeatable and explainable. See the open problem at chunk level in [agent-design.md](agent-design.md).
+- **Principle:** the agent must reach the evidence by itself (chunk text, variant questions, logs). If a person has to open the logs and resolve each case, the person is the agent. The agent diagnoses and recommends; a person approves and applies any fix.
 
 ## D9. OpenSearch comparison pipeline and branded UI
 - **Status:** Parked

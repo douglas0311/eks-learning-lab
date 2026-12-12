@@ -9,10 +9,10 @@
 
 ## How to reproduce
 ```sh
-cd rag-eval
+cd scripts/rag/eval
 python run_eval.py --profile <aws-profile>
 ```
-The script saves a JSON file with every answer, request ID and retrieved chunk. This first run was analysed by hand and its raw output was not saved; the next run should be the first stored baseline.
+The script saves a JSON file with every answer, request ID and retrieved chunk. This first run was analysed by hand and its raw output is deliberately not in the repository. From the next run on, result files are committed under `scripts/rag/eval/results/`.
 
 ## Classification (first pass, by hand)
 Compared against `ground_truth` and `expected_behavior`. The agent's judge will replace this.

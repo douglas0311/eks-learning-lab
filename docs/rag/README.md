@@ -31,5 +31,5 @@ The lab is destroyed after every working session. Source documents and Terraform
 
 1. Run the **RAG Lab** workflow with `action = deploy` (branch `main`).
 2. Re-upload the six Markdown documents to `labs/ledgerly/`. Destroying the runtime deletes the vectors, so ingestion must run again.
-3. Run the evaluation script and keep the JSON it produces.
+3. Run `scripts/rag/eval/run_eval.py` and commit the JSON it writes to `scripts/rag/eval/results/`.
 4. When finished, run the workflow with `action = destroy` and `confirm_destroy = rag-interview`.
