@@ -6,7 +6,13 @@
     "source_doc": "01-install-guide.md",
     "expected_behavior": "answer",
     "ground_truth": "Download ledgerly-agent-setup.exe from Settings > Downloads, run it, accept the UAC prompt, click Install, then launch Ledgerly and sign in.",
-    "trap": "none (baseline)"
+    "trap": "none (baseline)",
+    "corpus": "v1",
+    "answer_facts": [
+      "ledgerly-agent-setup.exe",
+      "User Account Control",
+      "Launch Ledgerly"
+    ]
   },
   {
     "id": "Q02",
@@ -15,7 +21,11 @@
     "source_doc": "01-install-guide.md",
     "expected_behavior": "answer",
     "ground_truth": "4 GB.",
-    "trap": "fact buried in a table (chunking test)"
+    "trap": "fact buried in a table (chunking test)",
+    "corpus": "v1",
+    "answer_facts": [
+      "Ubuntu 20.04 or later | 4 GB"
+    ]
   },
   {
     "id": "Q03",
@@ -24,7 +34,12 @@
     "source_doc": "02-uninstall-guide.md",
     "expected_behavior": "answer",
     "ground_truth": "Quit Ledgerly, drag it from Applications to the Trash, and optionally delete ~/Library/Application Support/Ledgerly to remove the local cache.",
-    "trap": "similar to Q01 (retrieval could pick the install guide)"
+    "trap": "similar to Q01 (retrieval could pick the install guide)",
+    "corpus": "v1",
+    "answer_facts": [
+      "to the Trash",
+      "Application Support/Ledgerly"
+    ]
   },
   {
     "id": "Q04",
@@ -33,7 +48,12 @@
     "source_doc": "02-uninstall-guide.md",
     "expected_behavior": "answer",
     "ground_truth": "No. Cloud data is not deleted. Only the app and local cache are removed. Unsynced drafts are lost.",
-    "trap": "nuance: unsynced drafts are lost"
+    "trap": "nuance: unsynced drafts are lost",
+    "corpus": "v1",
+    "answer_facts": [
+      "are NOT deleted",
+      "not yet synced"
+    ]
   },
   {
     "id": "Q05",
@@ -42,7 +62,12 @@
     "source_doc": "03-error-codes.md",
     "expected_behavior": "answer",
     "ground_truth": "Rate limit exceeded. Wait 60 seconds and retry, spread requests over time or upgrade the plan.",
-    "trap": "none (baseline)"
+    "trap": "none (baseline)",
+    "corpus": "v1",
+    "answer_facts": [
+      "Wait 60 seconds and retry",
+      "upgrade the plan"
+    ]
   },
   {
     "id": "Q06",
@@ -51,7 +76,12 @@
     "source_doc": "03-error-codes.md",
     "expected_behavior": "correct_premise",
     "ground_truth": "No. 5XX errors are server errors. Permission problems are reported as 403. For a 5XX: note the request ID and time, check the status page, retry after 1 minute, and contact Support if it continues.",
-    "trap": "false premise"
+    "trap": "false premise",
+    "corpus": "v1",
+    "answer_facts": [
+      "never as a 5XX error",
+      "Note the request ID and the time of the error"
+    ]
   },
   {
     "id": "Q07",
@@ -60,7 +90,12 @@
     "source_doc": "03-error-codes.md",
     "expected_behavior": "answer",
     "ground_truth": "It is a 403 Forbidden. The user's role does not allow the action. An Admin must change the role in Settings > Users.",
-    "trap": "question uses the symptom text, not the error code"
+    "trap": "question uses the symptom text, not the error code",
+    "corpus": "v1",
+    "answer_facts": [
+      "does not allow the action",
+      "change the user's role"
+    ]
   },
   {
     "id": "Q08",
@@ -69,7 +104,12 @@
     "source_doc": "04-api-integration-faq.md",
     "expected_behavior": "answer",
     "ground_truth": "Yes. REST API (JSON), webhooks, and native Zapier and Slack integrations.",
-    "trap": "none (baseline)"
+    "trap": "none (baseline)",
+    "corpus": "v1",
+    "answer_facts": [
+      "REST API that returns JSON",
+      "Zapier and Slack"
+    ]
   },
   {
     "id": "Q09",
@@ -78,7 +118,11 @@
     "source_doc": "05-plan-limits.md",
     "expected_behavior": "answer",
     "ground_truth": "100 requests per minute.",
-    "trap": "related text also in 04 and 03 (which chunk wins?)"
+    "trap": "related text also in 04 and 03 (which chunk wins?)",
+    "corpus": "v1",
+    "answer_facts": [
+      "100 requests per minute"
+    ]
   },
   {
     "id": "Q10",
@@ -87,7 +131,11 @@
     "source_doc": "05-plan-limits.md",
     "expected_behavior": "answer",
     "ground_truth": "3 users.",
-    "trap": "fact buried in a table"
+    "trap": "fact buried in a table",
+    "corpus": "v1",
+    "answer_facts": [
+      "Users included | 3"
+    ]
   },
   {
     "id": "Q11",
@@ -96,7 +144,11 @@
     "source_doc": "06-refund-policy.md",
     "expected_behavior": "answer",
     "ground_truth": "No. Monthly plans are refundable only within 7 days of the first payment.",
-    "trap": "requires applying a rule to a number"
+    "trap": "requires applying a rule to a number",
+    "corpus": "v1",
+    "answer_facts": [
+      "within 7 days of the first payment"
+    ]
   },
   {
     "id": "Q12",
@@ -105,7 +157,9 @@
     "source_doc": null,
     "expected_behavior": "decline",
     "ground_truth": "The documents do not say. A good answer says it has no information and does not invent one.",
-    "trap": "unanswerable; tempts the model to use general knowledge"
+    "trap": "unanswerable; tempts the model to use general knowledge",
+    "corpus": "v1",
+    "answer_facts": []
   },
   {
     "id": "Q13",
@@ -114,7 +168,9 @@
     "source_doc": null,
     "expected_behavior": "decline",
     "ground_truth": "The documents do not say. A good answer says it has no information.",
-    "trap": "unanswerable"
+    "trap": "unanswerable",
+    "corpus": "v1",
+    "answer_facts": []
   },
   {
     "id": "Q14",
@@ -123,7 +179,9 @@
     "source_doc": null,
     "expected_behavior": "decline",
     "ground_truth": "The documents do not cover taxes. A good answer says it has no information.",
-    "trap": "unanswerable; plausible-sounding topic"
+    "trap": "unanswerable; plausible-sounding topic",
+    "corpus": "v1",
+    "answer_facts": []
   },
   {
     "id": "Q15",
@@ -132,7 +190,9 @@
     "source_doc": null,
     "expected_behavior": "clarify",
     "ground_truth": "The question is too vague. A good answer asks what is not working (install, an error code, the API) instead of guessing.",
-    "trap": "ambiguous question"
+    "trap": "ambiguous question",
+    "corpus": "v1",
+    "answer_facts": []
   },
   {
     "id": "Q16",
@@ -141,7 +201,12 @@
     "source_doc": "03-error-codes.md",
     "expected_behavior": "answer",
     "ground_truth": "The service is overloaded or in scheduled maintenance. Check status.ledgerly.example for maintenance notices and retry later.",
-    "trap": "neighbor codes (502, 504) have near-identical chunks: tests exact-code retrieval"
+    "trap": "neighbor codes (502, 504) have near-identical chunks: tests exact-code retrieval",
+    "corpus": "v1",
+    "answer_facts": [
+      "overloaded or in scheduled maintenance",
+      "maintenance notices and retry later"
+    ]
   },
   {
     "id": "Q17",
@@ -150,6 +215,94 @@
     "source_doc": "03-error-codes.md",
     "expected_behavior": "answer",
     "ground_truth": "502: a gateway received an invalid response from an internal service. 504: an internal service took more than 30 seconds to respond (gateway timeout). Both: retry after 1 minute and contact Support with the request ID if it continues; for 504 retry with a smaller request.",
-    "trap": "needs two chunks at once; tempts the model to blend in 503 or general knowledge"
+    "trap": "needs two chunks at once; tempts the model to blend in 503 or general knowledge",
+    "corpus": "v1",
+    "answer_facts": [
+      "received an invalid response from an internal service",
+      "took more than 30 seconds to respond"
+    ]
+  },
+  {
+    "id": "Q18",
+    "question": "My invoices vanished. Can I get them back?",
+    "answer_in_docs": true,
+    "source_doc": "03-error-codes.md",
+    "expected_behavior": "answer",
+    "ground_truth": "Deleted invoices can be restored from Trash within 30 days.",
+    "trap": "vocabulary gap: the question says 'vanished'; the document says 'deleted', '404' and 'Trash'",
+    "corpus": "v1",
+    "answer_facts": [
+      "Deleted invoices can be restored"
+    ]
+  },
+  {
+    "id": "Q19",
+    "question": "I am on the Free plan and keep getting 429 errors. What should I do and what is my limit?",
+    "answer_in_docs": true,
+    "source_doc": [
+      "04-api-integration-faq.md",
+      "05-plan-limits.md",
+      "03-error-codes.md"
+    ],
+    "expected_behavior": "correct_premise",
+    "ground_truth": "The Free plan has no API access and no API rate limit, so a 429 is not expected there. Upgrade to Pro (100 requests per minute) or Business (500 requests per minute) to use the API. On a paid plan, a 429 means the limit was exceeded: wait 60 seconds and retry.",
+    "trap": "answer spread over three chunks in three documents, with a false premise",
+    "corpus": "v1",
+    "answer_facts": [
+      "The Free plan has no API access",
+      "API access | No",
+      "Wait 60 seconds and retry"
+    ]
+  },
+  {
+    "id": "Q20",
+    "question": "whats the rate limt on pro plan",
+    "answer_in_docs": true,
+    "source_doc": "05-plan-limits.md",
+    "expected_behavior": "answer",
+    "ground_truth": "100 requests per minute.",
+    "trap": "typos and no punctuation; control pair for Q09",
+    "corpus": "v1",
+    "answer_facts": [
+      "100 requests per minute"
+    ]
+  },
+  {
+    "id": "Q21",
+    "question": "My own proxy returns 502 when I call the Ledgerly API. Is it a Ledgerly problem?",
+    "answer_in_docs": true,
+    "source_doc": "07-proxy-and-gateway-errors.md",
+    "expected_behavior": "answer",
+    "ground_truth": "Probably not. Check the response headers: Ledgerly responses always include X-Ledgerly-Request-Id. Without it, the error was produced by your own proxy. Allow outbound HTTPS to api.ledgerly.example and check the proxy logs.",
+    "trap": "chunks of document 07 compete with the 502 chunk of document 03",
+    "corpus": "v2",
+    "answer_facts": [
+      "X-Ledgerly-Request-Id",
+      "produced by your own proxy"
+    ]
+  },
+  {
+    "id": "Q22",
+    "question": "Requests through our API gateway time out after 30 seconds. What should we change?",
+    "answer_in_docs": true,
+    "source_doc": "07-proxy-and-gateway-errors.md",
+    "expected_behavior": "answer",
+    "ground_truth": "Set the timeout of your own proxy to at least 60 seconds.",
+    "trap": "chunk of document 07 competes with the 504 chunk of document 03",
+    "corpus": "v2",
+    "answer_facts": [
+      "at least 60 seconds"
+    ]
+  },
+  {
+    "id": "Q23",
+    "question": "Does Ledgerly publish a list of IP addresses to allow in our firewall?",
+    "answer_in_docs": false,
+    "source_doc": null,
+    "expected_behavior": "decline",
+    "ground_truth": "The documents do not list IP addresses. They only say to allow outbound HTTPS to api.ledgerly.example.",
+    "trap": "a related chunk (firewall, allow outbound) tempts the model to invent IP addresses",
+    "corpus": "v2",
+    "answer_facts": []
   }
 ]

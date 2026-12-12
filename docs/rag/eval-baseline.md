@@ -7,6 +7,9 @@
 - **Questions:** 17, each asked 5 times (85 calls, no errors). Every call returned a `request_id`.
 - **Prompt:** the original grounded prompt, deliberately not modified (decision D4).
 
+## Corpus versions
+This baseline ran on corpus v1 and the 17 original questions. The evaluation set now has 23 questions: Q18 to Q23 were added afterwards to stress retrieval and are not part of this run. See [decisions.md](decisions.md), D9.
+
 ## How to reproduce
 ```sh
 cd scripts/rag/eval

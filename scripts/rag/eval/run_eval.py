@@ -11,8 +11,12 @@ system's refusal sentence. That is a hint, not a verdict: an answer can
 contain the sentence and still be partly right (answer + contradictory
 disclaimer).
 
+Questions carry a `corpus` version. Version v1 needs documents 01-06 in the
+index; v2 also needs 07. Ask only for what is actually uploaded.
+
 Example:
-    python run_eval.py --profile myprofile
+    python run_eval.py --profile myprofile                  # corpus v1 questions
+    python run_eval.py --corpus v2                          # all questions
     python run_eval.py --reps 1 --only Q16 Q07
 """
 from __future__ import annotations
@@ -31,8 +35,12 @@ DEFAULT_FUNCTION = "rag-interview-lab-query"
 REFUSAL_SENTENCE = "The knowledge base does not contain enough information"
 
 
-def load_questions(path: Path, only: list[str] | None) -> list[dict]:
+CORPUS_ORDER = {"v1": 1, "v2": 2}
+
+
+def load_questions(path: Path, only: list[str] | None, corpus: str = "v2") -> list[dict]:
     questions = json.loads(path.read_text(encoding="utf-8"))
+    questions = [q for q in questions if CORPUS_ORDER[q.get("corpus", "v1")] <= CORPUS_ORDER[corpus]]
     if only:
         wanted = {q.upper() for q in only}
         questions = [q for q in questions if q["id"].upper() in wanted]
@@ -92,6 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--function", default=DEFAULT_FUNCTION)
     parser.add_argument("--reps", type=int, default=5, help="times each question is asked (default 5)")
     parser.add_argument("--top-k", type=int, default=3)
+    parser.add_argument("--corpus", choices=sorted(CORPUS_ORDER), default="v1", help="highest corpus version uploaded (default v1)")
     parser.add_argument("--only", nargs="+", metavar="QID", help="run only these question ids")
     parser.add_argument("--user-id", default="baseline-run", help="label for this run; only its hash reaches the logs")
     parser.add_argument("--source-prefix", default=None, help="override the Lambda's default source_prefix ('' = whole index)")
@@ -104,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.reps < 1:
         parser.error("--reps must be at least 1")
 
-    questions = load_questions(args.eval_set, args.only)
+    questions = load_questions(args.eval_set, args.only, args.corpus)
     session = boto3.Session(profile_name=args.profile, region_name=args.region)
     client = session.client("lambda")
 
@@ -112,6 +121,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Running {len(questions)} questions x {args.reps} reps = {len(jobs)} calls on {args.function}")
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         rows = list(pool.map(lambda job: invoke_once(client, args.function, job[0], job[1], args.top_k, args.user_id, args.source_prefix), jobs))
+
+    if rows and all(r.get("error") for r in rows):
+        print(f"All {len(rows)} calls failed; nothing saved. First error: {rows[0]['error']}", file=sys.stderr)
+        print("Check the profile and region, and that the lab is deployed.", file=sys.stderr)
+        return 2
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -121,6 +135,7 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "run_id": run_id,
                 "function": args.function,
+                "corpus": args.corpus,
                 "reps": args.reps,
                 "top_k": args.top_k,
                 "user_id_label": args.user_id,

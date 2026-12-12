@@ -30,6 +30,7 @@ The lab is destroyed after every working session. Source documents and Terraform
 ## How to resume a session
 
 1. Run the **RAG Lab** workflow with `action = deploy` (branch `main`).
-2. Re-upload the six Markdown documents to `labs/ledgerly/`. Destroying the runtime deletes the vectors, so ingestion must run again.
-3. Run `scripts/rag/eval/run_eval.py` and commit the JSON it writes to `scripts/rag/eval/results/`.
-4. When finished, run the workflow with `action = destroy` and `confirm_destroy = rag-interview`.
+2. Re-upload the six corpus v1 documents (`scripts/rag/eval/corpus/v1/`) to `labs/ledgerly/`. Destroying the runtime deletes the vectors, so ingestion must run again.
+3. Run `scripts/rag/eval/run_eval.py` (corpus v1) and commit the JSON it writes to `scripts/rag/eval/results/`.
+4. Upload document 07 from `corpus/v2/` and run again with `--corpus v2`.
+5. When finished, run the workflow with `action = destroy` and `confirm_destroy = rag-interview`.

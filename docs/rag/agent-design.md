@@ -39,7 +39,7 @@ Deterministic rules first.
 
 The LLM judge handles doubtful cases and compares the answer with `ground_truth`.
 
-**Chunk-level check.** "The right document was retrieved" is not the same as "the right chunk was retrieved". The rule checks the chunk text against key facts of the ground truth. Planned: add an `answer_facts` list to each entry of `eval-set.json` (phrases that an answer-bearing chunk must contain), so the check is a plain substring test. In the baseline, document-level and chunk-level checks gave the same verdict for every refusal. The chunk text comes from `get_chunks`, which reads it from the index.
+**Chunk-level check.** "The right document was retrieved" is not the same as "the right chunk was retrieved". The rule checks the chunk text against key facts of the ground truth. Each entry of `eval-set.json` has an `answer_facts` list (phrases that the answer-bearing chunks must contain), so the check is a plain substring test. In the baseline, document-level and chunk-level checks gave the same verdict for every refusal. The chunk text comes from `get_chunks`, which reads it from the index.
 
 ## Planned tools
 | Tool | Purpose |
@@ -66,7 +66,6 @@ Failed stage, class, evidence (request IDs and chunk ranks), confidence, hypothe
 Locally first: a Python CLI that calls Bedrock with tools and reads CloudWatch Logs, plus a simple local GUI. A Lambda version comes later.
 
 ## Backlog
-- Stop `run_eval.py` with a clear message when every call fails, instead of saving a file of errors.
 - Investigate why the deploy smoke test fails after the prefix change; the deployed system itself worked when tested.
 - Delete vectors when an S3 object is removed (handle `ObjectRemoved`).
 - Mark `chunk_text` as non-filterable metadata; this needs the index to be recreated.

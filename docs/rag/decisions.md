@@ -45,7 +45,18 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
 - **Why:** Rules are free, repeatable and explainable. See the open problem at chunk level in [agent-design.md](agent-design.md).
 - **Principle:** the agent must reach the evidence by itself (chunk text, variant questions, logs). If a person has to open the logs and resolve each case, the person is the agent. The agent diagnoses and recommends; a person approves and applies any fix.
 
-## D9. OpenSearch comparison pipeline and branded UI
+## D9. Two corpus versions, uploaded in stages
+- **Status:** Accepted
+- **Decision:** The corpus has a `v1` (documents 01 to 06) and a `v2` (adds document 07, errors behind a customer's own proxy or gateway). Each question in `eval-set.json` carries a `corpus` field. The baseline runs on v1; v2 is uploaded afterwards.
+- **Why:** In the first baseline every refusal was a generation failure and retrieval never failed, so the agent's retrieval branch had nothing to diagnose. Document 07 and the new questions (vocabulary gap, answer spread over several chunks, typos, near-duplicate chunks) are designed to stress retrieval. Document 07 also changes the retrieval competition for Q16 and Q17, so uploading it later keeps the v1 baseline comparable.
+- **Open:** whether the new questions actually fail retrieval is unknown until they run. They are hypotheses.
+
+## D10. Chunk-level facts in the evaluation set
+- **Status:** Accepted
+- **Decision:** Every question has `answer_facts`: phrases that the chunks holding the answer must contain. Retrieval is judged correct when each fact appears in at least one retrieved chunk. All facts were checked against the chunker output.
+- **Why:** It turns the chunk-level check into a plain substring test.
+
+## D11. OpenSearch comparison pipeline and branded UI
 - **Status:** Parked
 - **Decision:** Do not design or cost the OpenSearch pipeline yet. The UI should later match the style (font, colours) of the author's small business.
 - **Why:** Keep discipline: finish measuring the current pipeline first.
