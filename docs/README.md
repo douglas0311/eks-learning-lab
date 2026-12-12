@@ -10,6 +10,7 @@ This portfolio records hands-on AWS and Kubernetes work by Douglas García Jimé
 - [Diagnostic permissions](simple-test/diagnostic-access.md)
 - [EKS egress design playbook](networking/egress-playbook.md)
 - [Progressive SRE curriculum](curriculum.md)
+- [RAG lab and troubleshooting agent](rag/README.md)
 
 ## Investigation portfolio
 
