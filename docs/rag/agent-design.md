@@ -39,7 +39,7 @@ Deterministic rules first.
 
 The LLM judge handles doubtful cases and compares the answer with `ground_truth`.
 
-**Open problem.** "The right document was retrieved" is not the same as "the right chunk was retrieved" (see Q06). The rule must check the chunk text against the key facts of the ground truth. The chunk text comes from `get_chunks`, which reads it from the index.
+**Chunk-level check.** "The right document was retrieved" is not the same as "the right chunk was retrieved". The rule checks the chunk text against key facts of the ground truth. Planned: add an `answer_facts` list to each entry of `eval-set.json` (phrases that an answer-bearing chunk must contain), so the check is a plain substring test. In the baseline, document-level and chunk-level checks gave the same verdict for every refusal. The chunk text comes from `get_chunks`, which reads it from the index.
 
 ## Planned tools
 | Tool | Purpose |

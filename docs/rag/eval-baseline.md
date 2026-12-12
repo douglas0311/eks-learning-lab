@@ -34,11 +34,23 @@ Compared against `ground_truth` and `expected_behavior`. The agent's judge will 
 - **Q05 and Q08** answer correctly and then append a disclaimer. A rule that only looks for the refusal sentence would misclassify them as refusals.
 - **Q15** is meant to be clarified ("what is not working?"), but the system has no clarify behaviour: it can only answer or refuse.
 
+## Offline chunk check
+The chunker is deterministic, so the chunks of the deployed index can be rebuilt locally from the six documents and compared with what each question retrieved. For every question that failed 5/5 on a refusal, the chunk with the answer was in the top 3:
+
+| Question | Retrieved (document 03 unless noted) | Chunk that answers it | In top 3? |
+| --- | --- | --- | --- |
+| Q06 | 0, 2, 9 | 0 ("permission problems are reported as 403, never as a 5XX error") and 9 (general 5XX steps) | Yes, both |
+| Q07 | 2, 1, 9 | 2 (403 Forbidden: role does not allow the action) | Yes, rank 1 |
+| Q11 | 06: 0, 1, 2 | 06 chunk 0 (monthly plans: refund within 7 days only) | Yes, rank 1 |
+| Q16 | 7, 8, 6 | 7 (503: overloaded or maintenance, check the status page) | Yes, rank 1 |
+
+All four are therefore generation failures, not retrieval failures. Together with the disclaimers on Q05 and Q08 and the single refusal on Q01, six of 17 questions are affected by how the model uses the grounded prompt. Retrieval is not the bottleneck in this corpus.
+
 ## Open hypotheses
 | Question | Hypothesis | Source | How to test |
 | --- | --- | --- | --- |
 | Q06 | The question mixes server errors (5XX) with permission errors (4XX/403) and carries a false premise. The model must deny the premise, and the prompt forbids unsupported recommendations. | Author | Re-ask as "I get a 5XX, what is happening with the server?" and as "I get a 4XX, is something wrong with my user?" and compare |
-| Q06 | The document `03-error-codes.md` was retrieved (chunks 0, 2, 9), but the chunk with the general 5XX steps may not be in the top 3. | Claude | Read the retrieved chunk text for each `request_id` |
-| Q11 | The refund chunk is rank 1, but the question needs a rule applied to a number (20 days against a 7-day window). | Claude | Inspect the chunk and the answer; try a variant that states the rule |
+| Q06 | The chunk with the general 5XX steps may not be in the top 3. | Claude | **Refuted** by the offline chunk check: chunks 0 and 9 were both retrieved. |
+| Q11 | The refund chunk is rank 1 (confirmed), but the question needs a rule applied to a number (20 days against a 7-day window). | Claude | Try a variant that states the rule, such as "is a refund possible after 7 days?" |
 
-A document-level check ("was the right document retrieved?") is not enough for Q06. The check has to be at chunk level.
+Q06 does not show that a document-level check is insufficient (the claim made earlier in this log): here the document-level and chunk-level checks agree. The chunk-level check is still the safer rule, because a document can contribute a chunk that does not hold the answer.
