@@ -7,4 +7,4 @@
 
 Upload v1 first and run `run_eval.py` (it defaults to `--corpus v1`). Only then add the v2 document and run again with `--corpus v2`. Document 07 competes with the 502 and 504 chunks of document 03, so it changes the results of Q16 and Q17; uploading it later keeps the v1 baseline clean.
 
-Upload with the uploader, which sends every `.md` in the source folder. Point it at `v1/`, and later copy `v2/07-...md` next to the others.
+Upload with the uploader and its `--source` option, pointing at `v1/` first and `v2/` later (see [the runbook](../../../../docs/rag/runbook.md)). Nothing needs to be copied to the Desktop folder.

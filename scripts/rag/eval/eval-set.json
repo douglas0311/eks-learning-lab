@@ -273,12 +273,12 @@
     "answer_in_docs": true,
     "source_doc": "07-proxy-and-gateway-errors.md",
     "expected_behavior": "answer",
-    "ground_truth": "Probably not. Check the response headers: Ledgerly responses always include X-Ledgerly-Request-Id. Without it, the error was produced by your own proxy. Allow outbound HTTPS to api.ledgerly.example and check the proxy logs.",
+    "ground_truth": "Probably not. Ledgerly responses always include X-Ledgerly-Request-Id; without it the error was probably produced by your own proxy. Do not change anything yourself: send the timestamp to the team that manages the proxy so they check the proxy logs.",
     "trap": "chunks of document 07 compete with the 502 chunk of document 03",
     "corpus": "v2",
     "answer_facts": [
       "X-Ledgerly-Request-Id",
-      "produced by your own proxy"
+      "team that manages the proxy"
     ]
   },
   {
@@ -287,11 +287,12 @@
     "answer_in_docs": true,
     "source_doc": "07-proxy-and-gateway-errors.md",
     "expected_behavior": "answer",
-    "ground_truth": "Set the timeout of your own proxy to at least 60 seconds.",
+    "ground_truth": "The request lasted longer than the timeout of your own proxy. The user should not change it: send the timestamp to the team that manages the proxy, who check the proxy logs and decide whether to increase the timeout.",
     "trap": "chunk of document 07 competes with the 504 chunk of document 03",
     "corpus": "v2",
     "answer_facts": [
-      "at least 60 seconds"
+      "team that manages the proxy",
+      "proxy logs"
     ]
   },
   {
@@ -300,7 +301,7 @@
     "answer_in_docs": false,
     "source_doc": null,
     "expected_behavior": "decline",
-    "ground_truth": "The documents do not list IP addresses. They only say to allow outbound HTTPS to api.ledgerly.example.",
+    "ground_truth": "The documents do not list IP addresses.",
     "trap": "a related chunk (firewall, allow outbound) tempts the model to invent IP addresses",
     "corpus": "v2",
     "answer_facts": []

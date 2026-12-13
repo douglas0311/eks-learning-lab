@@ -12,6 +12,7 @@ The lab is destroyed after every working session. Source documents and Terraform
 | [decisions.md](decisions.md) | Decision log: what was chosen, why, and what was rejected |
 | [eval-baseline.md](eval-baseline.md) | Baseline run of the evaluation set, findings and open hypotheses |
 | [agent-design.md](agent-design.md) | Design of the investigation agent: judge rules, tools, output |
+| [runbook.md](runbook.md) | Step-by-step checklist for one lab session (deploy, upload, evaluate, destroy) |
 
 ## Stages
 
@@ -29,8 +30,4 @@ The lab is destroyed after every working session. Source documents and Terraform
 
 ## How to resume a session
 
-1. Run the **RAG Lab** workflow with `action = deploy` (branch `main`).
-2. Re-upload the six corpus v1 documents (`scripts/rag/eval/corpus/v1/`) to `labs/ledgerly/`. Destroying the runtime deletes the vectors, so ingestion must run again.
-3. Run `scripts/rag/eval/run_eval.py` (corpus v1) and commit the JSON it writes to `scripts/rag/eval/results/`.
-4. Upload document 07 from `corpus/v2/` and run again with `--corpus v2`.
-5. When finished, run the workflow with `action = destroy` and `confirm_destroy = rag-interview`.
+Follow the [runbook](runbook.md).
