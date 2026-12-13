@@ -22,8 +22,18 @@ question -> think -> call a tool -> read result -> need more evidence? -> yes: l
 | `ungrounded` | The system answered with content that is not in the retrieved chunks |
 | `incorrect` | The answer contradicts the documents |
 | `behavior_mismatch` | Wrong behaviour for the question type, such as a refusal where a clarifying question was expected |
+| `not_reached_us` | The reported error was not produced by Ledgerly: the response had no `X-Ledgerly-Request-Id` and our logs show no request in that time window |
 
 Failed stage: `retrieval`, `generation`, `prompt` or `corpus`.
+
+### `not_reached_us`: two pieces of evidence
+
+A missing `X-Ledgerly-Request-Id` header is a hint, not proof: a load balancer or CDN of ours could also return an error without the header. The agent may conclude `not_reached_us` only when both conditions hold:
+
+1. The response had no `X-Ledgerly-Request-Id` header.
+2. `search_logs` over the reported time window (and the `user_sha256_12`, when known) finds no matching request.
+
+With only the first, the class is "unconfirmed, probably not ours". If our logs do show the request, the case is reopened as a Ledgerly failure. The recommended action is read-only: send the timestamp, the URL and any request or correlation ID to the team that manages the customer's proxy. The agent never changes anything on the customer side.
 
 ## Judge
 Deterministic rules first.
