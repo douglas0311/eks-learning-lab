@@ -38,7 +38,7 @@ Do not copy documents into `~/Desktop/Elias/PDFs` any more. The uploader sends e
    ```
    Expected: `1 uploaded`. Wait about a minute.
 6. **Run the v2 evaluation.** `python run_eval.py --corpus v2 --profile NOMBRE_REAL` (runs all 23 questions against the 7 documents).
-7. **Commit the results.** Every run kept by the project goes to `scripts/rag/eval/results/` (the README there lists them). Run from the repo root, on a new branch:
+7. **Commit the results** (each command is explained in [git-workflow.md](git-workflow.md)). Every run kept by the project goes to `scripts/rag/eval/results/` (the README there lists them). Run from the repo root, on a new branch:
    ```bash
    cd ~/Documents/GitHub/eks-learning-lab
    git checkout main && git pull
