@@ -305,5 +305,72 @@
     "trap": "a related chunk (firewall, allow outbound) tempts the model to invent IP addresses",
     "corpus": "v2",
     "answer_facts": []
+  },
+  {
+    "id": "Q24",
+    "question": "How do I install the agent on macOS, and how can I check that it is connected?",
+    "answer_in_docs": true,
+    "source_doc": "01-install-guide.md",
+    "expected_behavior": "answer",
+    "ground_truth": "Download ledgerly-agent.dmg from Settings > Downloads, drag Ledgerly into the Applications folder, open it and sign in. To check the connection, look for a green dot on the agent icon or run ledgerly-agent status, which should print Status: connected.",
+    "trap": "compound question: two parts in two different chunks of the same document",
+    "corpus": "v1",
+    "compound": true,
+    "answer_facts": [
+      "ledgerly-agent.dmg",
+      "green dot"
+    ]
+  },
+  {
+    "id": "Q25",
+    "question": "Does Ledgerly support webhooks, and which plans include them?",
+    "answer_in_docs": true,
+    "source_doc": [
+      "04-api-integration-faq.md",
+      "05-plan-limits.md"
+    ],
+    "expected_behavior": "answer",
+    "ground_truth": "Yes. You can register a webhook URL in Settings > Webhooks, and Ledgerly sends a POST request when an invoice is created, paid or overdue. Webhooks are included in the Pro and Business plans, not in the Free plan.",
+    "trap": "compound question: two parts in two different documents",
+    "corpus": "v1",
+    "compound": true,
+    "answer_facts": [
+      "register a webhook URL",
+      "Webhooks | No | Yes | Yes"
+    ]
+  },
+  {
+    "id": "Q26",
+    "question": "What support do I get on the Pro plan, and what is the phone number for support?",
+    "answer_in_docs": true,
+    "source_doc": "05-plan-limits.md",
+    "expected_behavior": "partial",
+    "ground_truth": "On the Pro plan support is by email, with a response in 2 business days. The documents do not give a support phone number.",
+    "trap": "compound question: the second part is not in the documents, the model could invent a phone number",
+    "corpus": "v1",
+    "compound": true,
+    "answer_facts": [
+      "Email, 2 business days"
+    ],
+    "uncovered": [
+      "support phone number"
+    ]
+  },
+  {
+    "id": "Q27",
+    "question": "How do I restore a deleted invoice, and can I also recover a customer I deleted?",
+    "answer_in_docs": true,
+    "source_doc": "03-error-codes.md",
+    "expected_behavior": "partial",
+    "ground_truth": "Deleted invoices can be restored from Trash within 30 days. The documents do not say whether a deleted customer can be restored.",
+    "trap": "compound question: the model could extend the invoice rule to customers",
+    "corpus": "v1",
+    "compound": true,
+    "answer_facts": [
+      "Deleted invoices can be restored from"
+    ],
+    "uncovered": [
+      "restoring a deleted customer"
+    ]
   }
 ]
