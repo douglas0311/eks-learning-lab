@@ -1,5 +1,6 @@
 """Offline contract tests with the real botocore service models."""
 import importlib.util
+import hashlib
 import io
 import json
 import os
@@ -202,7 +203,7 @@ class HandlerTests(HandlerBase):
             "output": {"message": {"content": [{"text": h.INSUFFICIENT_CONTEXT}]}},
         }
         with patch.object(h.bedrock_runtime, "converse", return_value=response) as converse:
-            answer, _ = h.generate_answer("Why, and what should I check?", results)
+            answer, _, _ = h.generate_answer("Why, and what should I check?", results)
         converse.assert_called_once()
         request = converse.call_args.kwargs
         instructions = request["system"][0]["text"]
@@ -310,6 +311,75 @@ class TraceTests(HandlerBase):
                 result = h.handler({"question": "ok", "user_id": bad}, self.context)
                 self.assertEqual(result["statusCode"], 400)
                 self.assertEqual(result["error"]["code"], "InvalidUserId")
+
+
+class OperationalTraceTests(HandlerBase):
+    """Week 1: tokens, prompt version and per-stage status in the TRACE line."""
+
+    # Pins each prompt version to its hash. Editing SYSTEM_PROMPT breaks this test until
+    # PROMPT_VERSION is bumped and the new hash is added here, so prompt changes are never silent.
+    PROMPT_HASHES = {"v1": "a12e5116b070"}
+
+    def trace_from(self, logs):
+        lines = [line for line in logs.output if "TRACE " in line]
+        self.assertEqual(len(lines), 1)
+        return json.loads(lines[0].split("TRACE ", 1)[1])
+
+    def run_handler(self):
+        with self.assertLogs(level="INFO") as logs:
+            h.handler({"question": "PRIVATE QUESTION"}, self.context)
+        return self.trace_from(logs)
+
+    def test_prompt_version_is_pinned_to_its_hash(self):
+        self.assertEqual(h.PROMPT_SHA256_12, self.PROMPT_HASHES[h.PROMPT_VERSION])
+        self.assertEqual(h.PROMPT_SHA256_12, hashlib.sha256(h.SYSTEM_PROMPT.encode()).hexdigest()[:12])
+
+    def test_trace_carries_prompt_version_and_hash(self):
+        self.add_retrieval()
+        self.add_generation()
+        trace = self.run_handler()
+        self.assertEqual(trace["prompt_version"], h.PROMPT_VERSION)
+        self.assertEqual(trace["prompt_sha256_12"], h.PROMPT_SHA256_12)
+
+    def test_trace_carries_token_usage(self):
+        self.add_retrieval()
+        self.add_generation()
+        trace = self.run_handler()
+        self.assertEqual(trace["input_tokens"], 100)
+        self.assertEqual(trace["output_tokens"], 10)
+
+    def test_tokens_are_null_when_generation_did_not_run(self):
+        self.add_embedding()
+        self.vectors.add_response("query_vectors", {"vectors": [], "distanceMetric": "cosine"}, self.query_params())
+        trace = self.run_handler()
+        self.assertIsNone(trace["input_tokens"])
+        self.assertIsNone(trace["output_tokens"])
+
+    def test_missing_usage_in_model_response_gives_null_tokens(self):
+        response = {"stopReason": "end_turn", "output": {"message": {"content": [{"text": "An answer [1]."}]}}}
+        with patch.object(h.bedrock_runtime, "converse", return_value=response):
+            _, _, usage = h.generate_answer("q", [{"metadata": {"chunk_text": "c"}}])
+        self.assertEqual(usage, {"input_tokens": None, "output_tokens": None})
+
+    def test_stage_status_on_success(self):
+        self.add_retrieval()
+        self.add_generation()
+        self.assertEqual(self.run_handler()["stage_status"], {"embedding": "ok", "retrieval": "ok", "generation": "ok"})
+
+    def test_stage_status_when_generation_is_skipped(self):
+        self.add_embedding()
+        self.vectors.add_response("query_vectors", {"vectors": [], "distanceMetric": "cosine"}, self.query_params())
+        self.assertEqual(self.run_handler()["stage_status"], {"embedding": "ok", "retrieval": "ok", "generation": "skipped"})
+
+    def test_stage_status_when_retrieval_fails(self):
+        self.add_embedding()
+        self.vectors.add_client_error("query_vectors", service_error_code="AccessDeniedException", expected_params=self.query_params())
+        self.assertEqual(self.run_handler()["stage_status"], {"embedding": "ok", "retrieval": "error", "generation": "not_reached"})
+
+    def test_stage_status_when_generation_fails(self):
+        self.add_retrieval()
+        self.bedrock.add_client_error("converse", service_error_code="ThrottlingException", expected_params=self.generation_params())
+        self.assertEqual(self.run_handler()["stage_status"], {"embedding": "ok", "retrieval": "ok", "generation": "error"})
 
 
 class SourcePrefixTests(HandlerBase):

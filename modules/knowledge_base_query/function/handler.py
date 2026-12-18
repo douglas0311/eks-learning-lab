@@ -48,6 +48,11 @@ SYSTEM_PROMPT = (
     "Attach citations only to claims actually supported by the cited context entries. "
     "Use [1], [2], etc., matching their source_id. Do not fabricate citations."
 )
+# Bump PROMPT_VERSION by hand whenever SYSTEM_PROMPT changes meaning. The hash is automatic: if the
+# prompt is edited and the version is forgotten, two TRACE lines with the same version but a
+# different hash reveal it.
+PROMPT_VERSION = "v1"
+PROMPT_SHA256_12 = hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest()[:12]
 AWS_REGION = os.environ.get("AWS_REGION", os.environ.get("AWS_DEFAULT_REGION", "us-east-1"))
 # Matches ingestion's 20,000-character input cap, without silently truncating questions.
 MAX_QUESTION_CHARS = 20_000
@@ -113,7 +118,7 @@ def retrieve(embedding: list[float], top_k: int, source_prefix: str = "") -> tup
     return results[:top_k], metric
 
 
-def generate_answer(question: str, results: list[dict]) -> tuple[str, str]:
+def generate_answer(question: str, results: list[dict]) -> tuple[str, str, dict]:
     # Only retrieved text is evidence. Source IDs map to the returned result order.
     context = [
         {"source_id": i, "text": result["metadata"]["chunk_text"]}
@@ -137,7 +142,8 @@ def generate_answer(question: str, results: list[dict]) -> tuple[str, str]:
     ).strip()
     if not answer:
         raise ValueError("Generation returned no answer text")
-    return answer, stop_reason
+    usage = response.get("usage") or {}
+    return answer, stop_reason, {"input_tokens": usage.get("inputTokens"), "output_tokens": usage.get("outputTokens")}
 
 
 def _short_hash(value: str) -> str:
@@ -168,6 +174,20 @@ def _trace_results(results: list[dict]) -> list[dict]:
             row["chunk_text"] = metadata["chunk_text"]
         rows.append(row)
     return rows
+
+
+STAGES = ("embedding", "retrieval", "generation")
+_STAGE_NAMES = {"embedding": "embedding", "vector_query": "retrieval", "generation": "generation"}
+
+
+def _stage_status(stage: str, outcome: str) -> dict:
+    """Per-stage result: ok, error, skipped (deliberately not run) or not_reached (an earlier stage failed)."""
+    if outcome == "skipped_empty_context":
+        return {"embedding": "ok", "retrieval": "ok", "generation": "skipped"}
+    if outcome in ("completed", "truncated"):
+        return {name: "ok" for name in STAGES}
+    failed = STAGES.index(_STAGE_NAMES[stage])
+    return {name: "ok" if i < failed else "error" if i == failed else "not_reached" for i, name in enumerate(STAGES)}
 
 
 def emit_trace(trace: dict) -> None:
@@ -213,6 +233,10 @@ def handler(event, context) -> dict:
         "source_prefix": source_prefix,
         "embedding_model": EMBEDDING_MODEL_ID,
         "generation_model": GENERATION_MODEL_ID,
+        "prompt_version": PROMPT_VERSION,
+        "prompt_sha256_12": PROMPT_SHA256_12,
+        "input_tokens": None,
+        "output_tokens": None,
         "stage": "embedding",
         "outcome": "in_progress",
         "timings_ms": {},
@@ -245,8 +269,9 @@ def handler(event, context) -> dict:
         stage = "generation"
         logger.info("Generation started | request_id=%s | model=%s | context_chunks=%d", request_id, GENERATION_MODEL_ID, len(results))
         step = time.perf_counter()
-        answer, stop_reason = generate_answer(question, results)
+        answer, stop_reason, usage = generate_answer(question, results)
         trace["timings_ms"]["generation"] = _elapsed_ms(step)
+        trace.update(usage)
         generation_status = "truncated" if stop_reason == "max_tokens" else "completed"
         trace["outcome"] = generation_status
         trace["generation_stop_reason"] = stop_reason
@@ -276,5 +301,6 @@ def handler(event, context) -> dict:
         return {"statusCode": 500, **retrieval, "error": {"code": "GenerationError" if stage == "generation" else "RetrievalError", "stage": stage, "message": "Request failed; check configuration and CloudWatch logs using request_id."}, "request_id": request_id}
     finally:
         trace["stage"] = stage
+        trace["stage_status"] = _stage_status(stage, trace["outcome"])
         trace["total_ms"] = _elapsed_ms(started)
         emit_trace(trace)
