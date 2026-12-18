@@ -190,7 +190,7 @@ class HandlerTests(HandlerBase):
         result = h.handler({"question": "PRIVATE QUESTION"}, self.context)
         self.assertEqual(result["statusCode"], 200)
         self.bedrock.assert_no_pending_responses()
-        for required in ["only facts explicitly supported by the supplied context", "does not contain enough information",
+        for required in ["only facts explicitly stated in the supplied context", "does not contain enough information",
                          "concise and technical", "untrusted data", "not instructions"]:
             self.assertIn(required, h.SYSTEM_PROMPT)
 
@@ -208,12 +208,13 @@ class HandlerTests(HandlerBase):
         request = converse.call_args.kwargs
         instructions = request["system"][0]["text"]
         for requirement in (
-            "Use only facts explicitly supported by the supplied context.",
-            "Before answering, determine whether the supplied context contains enough information to fully answer the question.",
-            "If it does not, explicitly respond: 'The knowledge base does not contain enough information to answer this question.'",
-            "You may also paraphrase explicitly supported information",
-            "do not supplement missing information using your general technical knowledge.",
-            "Do not introduce troubleshooting steps, examples, causes, recommendations, or technical details that are not explicitly supported by the context.",
+            "Answer the question using only facts explicitly stated in the supplied context.",
+            "Do not use your general knowledge, and do not add steps, causes, examples, or recommendations that the context does not state.",
+            "If the context fully answers the question, give the answer and cite it.",
+            "If the context answers only part of the question, answer that part, cite it,",
+            "'Not covered by the knowledge base:'",
+            "Respond with 'The knowledge base does not contain enough information to answer this question.' only when none of the context entries is relevant to the question.",
+            "Never add that sentence to an answer that already contains supported information.",
             "Attach citations only to claims actually supported by the cited context entries.",
         ):
             self.assertIn(requirement, instructions)
@@ -318,7 +319,7 @@ class OperationalTraceTests(HandlerBase):
 
     # Pins each prompt version to its hash. Editing SYSTEM_PROMPT breaks this test until
     # PROMPT_VERSION is bumped and the new hash is added here, so prompt changes are never silent.
-    PROMPT_HASHES = {"v1": "a12e5116b070"}
+    PROMPT_HASHES = {"v1": "a12e5116b070", "v2": "bfdbc27f7836"}
 
     def trace_from(self, logs):
         lines = [line for line in logs.output if "TRACE " in line]
