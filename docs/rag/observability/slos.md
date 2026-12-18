@@ -47,6 +47,22 @@ In the lab all four layers live in CloudWatch: logs, then metrics, then CloudWat
 
 Reading: adding document 07 lowered quality by 7 points on the same 20 questions. Retrieval is not the main bottleneck; the model refusing or hedging when the chunks are right is.
 
+### Run-to-run variation (2026-12-18, six runs of corpus v1)
+
+Same system, same corpus, same code, 5 repetitions per question, 20 questions each. One run is from 2026-12-13 and five from 2026-12-18.
+
+| Metric | Min | Mean | Max | Std dev |
+| --- | --- | --- | --- | --- |
+| Quality per response | 51% | 52.3% | 54% | 1.5 |
+| Quality per question (majority vote) | 50% | 51.7% | 60% | 4.1 |
+| False refusals on answerable questions | 39% | 41.2% | 42% | 1.4 |
+| Retrieval hit | 94% | 93.8% | 94% | 0.0 |
+
+- **Retrieval is deterministic.** For all 20 questions the same chunks came back in the same order in all 30 responses.
+- **Generation is not.** At temperature 0, 13 of 20 questions produced more than one distinct answer text, with the same chunks. Only 4 questions (Q01, Q04, Q08, Q17) changed class; the other 16 never did.
+- **Quality per response is the stable metric.** The majority-vote version swings up to 10 points because one question flipping changes the total by 5 points.
+- **Open proposal for the CI gate (not decided):** fail when quality per response drops below the baseline mean minus three standard deviations (about 48%), and also fail when any of the 16 stable questions changes class. Six runs are enough to start, not to be sure; revisit the number after more runs.
+
 ## Caveats to resolve
 
 These came up while writing this document. They do not change the order of the SLOs, but they change how each one is measured.

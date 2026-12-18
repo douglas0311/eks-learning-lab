@@ -6,10 +6,13 @@ Raw responses of the evaluation runs. One file per run.
 | --- | --- | --- | --- | --- |
 | `baseline-v1-20261213T223436Z.json` | v1 (documents 01 to 06) | 20 | 5 | First baseline. 36 vectors in the index |
 | `baseline-v2-20261213T224109Z.json` | v2 (documents 01 to 07) | 23 | 5 | Adds document 07. 41 vectors in the index |
+| `baseline-20261218T174409Z.json` | v1 | 20 | 5 | Repeat of the v1 baseline on 2026-12-18, run with `run_eval.py` (runbook step 4). First run with the TRACE fields for tokens and prompt version. 37 vectors (36 plus the smoke vector) |
+| `baseline-v1-20261218T174759Z.json` | v1 | 20 | 5 | Second repeat on 2026-12-18, a few minutes later, same lab and same code, by direct Lambda invocation. Shows run-to-run variation |
+| `baseline-v1-20261218T175843Z.json`, `...175844Z.json`, `...175845Z.json` | v1 | 20 | 5 each | Three more repeats, same lab and code, by direct Lambda invocation. The timestamp in the name is when the file was saved, not when the run started (all three ran within a minute) |
 
-## Format of these two files
+## Format of the direct-invocation files
 
-They were produced by calling the query Lambda directly (not with `run_eval.py`), with `top_k=3`, `user_id=baseline-run` and the default `source_prefix`.
+The files from 2026-12-13 and the `baseline-v1-20261218T17...` files were produced by calling the query Lambda directly (not with `run_eval.py`), with `top_k=3`, `user_id=baseline-run` and the default `source_prefix`.
 
 ```json
 { "corpus": "v1", "top_k": 3, "reps": 5, "rows": [ { "id": "Q01", "rep": 1, "body": { "request_id": "...", "answer": "...", "results": [ { "key": "...", "distance": 0.05, "metadata": { "document_name": "...", "chunk_index": 2, "chunk_text": "..." } } ], "generation_status": "completed" } } ] }
