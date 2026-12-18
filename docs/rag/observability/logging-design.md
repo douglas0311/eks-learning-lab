@@ -18,9 +18,9 @@ The query Lambda assigns a unique `request_id` to every question. It travels thr
 | Stage | Wanted | Today | Gap |
 | --- | --- | --- | --- |
 | Common | `request_id`, timestamp, outcome | `request_id`, `ts`, `outcome`, `stage` (where it ended), `total_ms`, `top_k`, `source_prefix`, `question_sha256_12`, `user_sha256_12` | none |
-| Embedding | duration, status, error | `timings_ms.embedding`, `embedding_model`; `error_code` on failure | an explicit per-stage status |
+| Embedding | duration, status, error | `timings_ms.embedding`, `embedding_model`, `stage_status.embedding`; `error_code` on failure | none |
 | Retrieval | duration, number of chunks, chunk ids, source document, score per chunk | `timings_ms.retrieval`; `retrieved[]` with `rank`, `key`, `distance`, `document_name`, `heading`, `chunk_index`, `chunk_chars` | `distance` is not a similarity score (see below); no chunk count field (it is the length of `retrieved`) |
-| Generation | duration, input tokens, output tokens, model version, prompt version, declined flag | `timings_ms.generation`, `generation_model`, `generation_stop_reason`, `model_declined` | **input and output tokens, prompt version** |
+| Generation | duration, input tokens, output tokens, model version, prompt version, declined flag | `timings_ms.generation`, `generation_model`, `generation_stop_reason`, `model_declined`, `input_tokens`, `output_tokens`, `prompt_version`, `prompt_sha256_12`, `stage_status.generation` | none |
 
 ### Distance and similarity
 
@@ -41,9 +41,9 @@ Today's readable per-stage lines (`Embedding generated | request_id=...`) alread
 
 The question, the chunk text and the answer are logged only when `LOG_TRACE=true`. Otherwise the TRACE has ids, hashes, ranks, distances and timings. The user id is never logged; a 12-character hash is enough to count distinct users.
 
-## Week 1 changes (to do)
+## Week 1 changes (done 2026-12-18, not deployed yet)
 
-- [ ] Read `usage` (input and output tokens) from the model response and add `input_tokens`, `output_tokens` to the TRACE.
-- [ ] Add `prompt_version` (a constant next to `SYSTEM_PROMPT`) to the TRACE.
-- [ ] Add a stage status to each stage in the TRACE.
-- [ ] Offline tests for the new fields.
+- [x] Read `usage` (input and output tokens) from the model response and add `input_tokens`, `output_tokens` to the TRACE. Both are `null` when generation did not run or the model returned no usage.
+- [x] Add `prompt_version` (a constant next to `SYSTEM_PROMPT`) to the TRACE, plus `prompt_sha256_12`, a hash computed from the prompt text. A test pins each version to its hash, so editing the prompt without bumping the version fails the tests.
+- [x] Add a stage status to each stage in the TRACE: `stage_status` with `embedding`, `retrieval`, `generation`, each `ok`, `error`, `skipped` or `not_reached`.
+- [x] Offline tests for the new fields (9 new tests; 38 in total).
