@@ -13,6 +13,9 @@ The lab is destroyed after every working session. Source documents and Terraform
 | [eval-baseline.md](eval-baseline.md) | Baseline run of the evaluation set, findings and open hypotheses |
 | [agent-design.md](agent-design.md) | Design of the investigation agent: judge rules, tools, output |
 | [runbook.md](runbook.md) | Step-by-step checklist for one lab session (deploy, upload, evaluate, destroy) |
+| [roadmap.md](roadmap.md) | The 12-week plan with a checklist of deliverables |
+| [observability/slos.md](observability/slos.md) | The three SLOs, why this order, error budget, four-layer architecture |
+| [observability/logging-design.md](observability/logging-design.md) | Request ID and the fields logged per stage |
 
 ## Stages
 
