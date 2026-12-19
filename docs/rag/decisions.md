@@ -64,11 +64,11 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
 ## D12. Generation model: Nova Pro with prompt v3
 - **Status:** Accepted (supersedes Nova Micro as the generation model)
 - **Context:** With Nova Micro and prompt v1, 41% of answerable questions were falsely refused even though retrieval had found the right chunks (6 runs, 20 questions, 5 repetitions each). Retrieval was stable across runs; generation was not, even at temperature 0. We changed one thing at a time.
-- **What we tried, in order (24 questions, 5 repetitions, same corpus, same retrieval):**
+- **What we tried, in order (24 questions, 5 repetitions, same corpus, same retrieval). On the original 20 questions alone, the v1 baseline averaged about 52% quality and 41% false refusals over six runs:**
 
 | Step | Model | Prompt | Quality per response | False refusals | Gap note on already-complete answers |
 | --- | --- | --- | --- | --- | --- |
-| Baseline | Nova Micro | v1 | about 52% (20 questions) | about 41% | none (feature did not exist) |
+| Baseline | Nova Micro | v1 | 46% | 43% | none (feature did not exist) |
 | Prompt fix | Nova Micro | v2a (fixed phrase `Not covered by the knowledge base:`) | 37% | 0% | 67% |
 | Prompt fix, scoped | Nova Micro | v3 (note only for what the question asked) | 39% | 6% | 63% |
 | Model change | **Nova Pro** | **v3** | **64%, 65%, 68%** (3 runs) | **0%** | **37% to 41%** |
@@ -76,6 +76,7 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
 - **Decision:** Generate with `us.amazon.nova-pro-v1:0` and prompt v3 (`prompt_sha256_12` `7766f9c83dcb`). The model is a Terraform variable limited to the verified Nova profiles (Micro, Lite, Pro), and the IAM policy lists the exact destination models for each profile.
 - **Why:** The prompt-only path reached its limit on Nova Micro. v2a removed the false refusals but made the model append a "not covered" note to almost every answer, and tightening the rule (v3) barely changed that. Changing only the model, with the prompt untouched, gave +26 points of quality and cut the over-flagging. The three Nova Pro runs spread over 4 points (64 to 68), narrow enough to start thinking about a CI threshold.
 - **Cost of the choice:** Nova Pro is roughly 23 times more expensive per token than Nova Micro (list prices checked on 2026-12-18 from third-party sources, to be confirmed on the AWS pricing page). One 120-response run costs about $0.07, so the lab budget does not change.
+- **Raw data:** [`scripts/rag/eval/results/`](../../scripts/rag/eval/results/README.md); the analysis is in [eval-baseline.md](eval-baseline.md).
 - **Not solved by this decision:**
   - Q26 (Pro-plan support): the model mixes the Business column into the Pro answer in 15 of 15 responses (it adds chat support, which Pro does not have). The rule-based judge scores these as correct because the expected fact is present. Only a judge that checks each claim against the chunks can see it (see D13).
   - Residual gap notes (37% to 41%), mostly on Q05, Q06, Q16, Q18 and Q19.

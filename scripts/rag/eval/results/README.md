@@ -9,6 +9,11 @@ Raw responses of the evaluation runs. One file per run.
 | `baseline-20261218T174409Z.json` | v1 | 20 | 5 | Repeat of the v1 baseline on 2026-12-18, run with `run_eval.py` (runbook step 4). First run with the TRACE fields for tokens and prompt version. 37 vectors (36 plus the smoke vector) |
 | `baseline-v1-20261218T174759Z.json` | v1 | 20 | 5 | Second repeat on 2026-12-18, a few minutes later, same lab and same code, by direct Lambda invocation. Shows run-to-run variation |
 | `baseline-v1-20261218T175843Z.json`, `...175844Z.json`, `...175845Z.json` | v1 | 20 | 5 each | Three more repeats, same lab and code, by direct Lambda invocation. The timestamp in the name is when the file was saved, not when the run started (all three ran within a minute) |
+| `baseline-20261218T214720Z.json` | v1 | 24 | 5 | Nova Micro, prompt v1 (no "Not covered" notes in any response). Run with `run_eval.py` on 2026-12-18, after the 20-question repeats. First v1 baseline that includes Q24 to Q27, so it is the like-for-like comparison for the files below |
+| `nova-micro-prompt-v1-q24-q27-3runs-20261218.json` | v1 | 4 (Q24 to Q27) | 5 x 3 runs | Nova Micro, prompt v1. Compound questions only, three runs of five repetitions (60 responses). Each row carries a `run` number |
+| `nova-micro-prompt-v2-20261218.json` | v1 | 24 | 5 | Nova Micro, prompt v2 (the fixed-phrase text). Direct invocation |
+| `nova-micro-prompt-v3-20261218.json` | v1 | 24 | 5 | Nova Micro, prompt v3 (gap note scoped to what the question asks) |
+| `nova-pro-prompt-v3-run1-20261218.json`, `...run2...`, `...run3...` | v1 | 24 | 5 each | Nova Pro, prompt v3, three runs |
 
 ## Format of the direct-invocation files
 
@@ -19,6 +24,8 @@ The files from 2026-12-13 and the `baseline-v1-20261218T17...` files were produc
 ```
 
 Files written by `run_eval.py` have a different layout (`responses` with `retrieved`). The agent's judge must read both.
+
+The files whose names start with `nova-` use the same layout as the direct-invocation files, plus top-level metadata: `prompt_version`, `prompt_sha256_12`, `generation_model` and a short `note`. Prompt hashes: v1 `a12e5116b070`, v2 `bfdbc27f7836`, v3 `7766f9c83dcb`.
 
 ## Findings
 
