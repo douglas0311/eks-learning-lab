@@ -211,10 +211,11 @@ class HandlerTests(HandlerBase):
             "Answer the question using only facts explicitly stated in the supplied context.",
             "Do not use your general knowledge, and do not add steps, causes, examples, or recommendations that the context does not state.",
             "If the context fully answers the question, give the answer and cite it.",
-            "If the context answers only part of the question, answer that part, cite it,",
+            "If the question asks for several things and the context answers only some of them, answer those, cite them,",
+            "Never add that sentence for a topic the question did not ask about, and never when the context answers everything the question asks.",
             "'Not covered by the knowledge base:'",
             "Respond with 'The knowledge base does not contain enough information to answer this question.' only when none of the context entries is relevant to the question.",
-            "Never add that sentence to an answer that already contains supported information.",
+            "Never add the 'does not contain enough information' sentence to an answer that already contains supported information.",
             "Attach citations only to claims actually supported by the cited context entries.",
         ):
             self.assertIn(requirement, instructions)
@@ -319,7 +320,7 @@ class OperationalTraceTests(HandlerBase):
 
     # Pins each prompt version to its hash. Editing SYSTEM_PROMPT breaks this test until
     # PROMPT_VERSION is bumped and the new hash is added here, so prompt changes are never silent.
-    PROMPT_HASHES = {"v1": "a12e5116b070", "v2": "bfdbc27f7836"}
+    PROMPT_HASHES = {"v1": "a12e5116b070", "v2": "bfdbc27f7836", "v3": "7766f9c83dcb"}
 
     def trace_from(self, logs):
         lines = [line for line in logs.output if "TRACE " in line]
