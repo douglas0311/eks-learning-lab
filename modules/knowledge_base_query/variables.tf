@@ -77,12 +77,12 @@ variable "function_name" {
 }
 
 variable "generation_model_id" {
-  description = "Verified Nova Micro US inference profile used for grounded answers."
+  description = "Verified Nova US inference profile used for grounded answers (see generation_destinations in main.tf)."
   type        = string
-  default     = "us.amazon.nova-micro-v1:0"
+  default     = "us.amazon.nova-pro-v1:0"
   validation {
-    condition     = var.generation_model_id == "us.amazon.nova-micro-v1:0"
-    error_message = "Phase 5B uses only the directly tested Nova Micro profile."
+    condition     = contains(["us.amazon.nova-micro-v1:0", "us.amazon.nova-lite-v1:0", "us.amazon.nova-pro-v1:0"], var.generation_model_id)
+    error_message = "generation_model_id must be one of the verified Nova profiles: micro, lite or pro."
   }
 }
 

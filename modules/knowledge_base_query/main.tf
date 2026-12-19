@@ -14,6 +14,25 @@ terraform {
 
 locals {
   generation_profile_arn = "arn:aws:bedrock:${var.aws_region}:${var.aws_account_id}:inference-profile/${var.generation_model_id}"
+  # Exact foundation-model destinations of each verified US inference profile, as returned by
+  # GetInferenceProfile on 2026-12-18 (Micro: 2026-09-23). Add a model only after checking its profile.
+  generation_destinations = {
+    "us.amazon.nova-micro-v1:0" = [
+      "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0",
+      "arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-micro-v1:0",
+      "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-micro-v1:0",
+    ]
+    "us.amazon.nova-lite-v1:0" = [
+      "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0",
+      "arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-lite-v1:0",
+      "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-lite-v1:0",
+    ]
+    "us.amazon.nova-pro-v1:0" = [
+      "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0",
+      "arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-pro-v1:0",
+      "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-pro-v1:0",
+    ]
+  }
   vector_index_arn       = "arn:aws:s3vectors:${var.aws_region}:${var.aws_account_id}:bucket/${var.vector_bucket_name}/index/${var.vector_index_name}"
 }
 
@@ -64,21 +83,16 @@ data "aws_iam_policy_document" "lambda_runtime" {
     resources = ["arn:aws:bedrock:${var.aws_region}::foundation-model/${var.embedding_model_id}"]
   }
   statement {
-    sid       = "InvokeNovaMicroProfile"
+    sid       = "InvokeGenerationProfile"
     effect    = "Allow"
     actions   = ["bedrock:InvokeModel"]
     resources = [local.generation_profile_arn]
   }
   statement {
-    sid     = "InvokeNovaMicroThroughProfile"
-    effect  = "Allow"
-    actions = ["bedrock:InvokeModel"]
-    # Exact destinations returned by GetInferenceProfile on 2026-09-23.
-    resources = [
-      "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0",
-      "arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-micro-v1:0",
-      "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-micro-v1:0",
-    ]
+    sid       = "InvokeGenerationModelThroughProfile"
+    effect    = "Allow"
+    actions   = ["bedrock:InvokeModel"]
+    resources = local.generation_destinations[var.generation_model_id]
     condition {
       test     = "StringEquals"
       variable = "bedrock:InferenceProfileArn"
@@ -102,7 +116,7 @@ resource "aws_iam_role_policy" "lambda_runtime" {
 
 resource "aws_lambda_function" "query" {
   function_name    = var.function_name
-  description      = "Phase 5B: Titan retrieval with grounded Nova Micro answers"
+  description      = "Phase 5B: Titan retrieval with grounded Nova answers"
   role             = aws_iam_role.lambda_execution.arn
   runtime          = "python3.12"
   architectures    = ["x86_64"]
