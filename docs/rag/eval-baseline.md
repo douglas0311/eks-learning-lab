@@ -57,3 +57,37 @@ All four are therefore generation failures, not retrieval failures. Together wit
 | Q11 | The refund chunk is rank 1 (confirmed), but the question needs a rule applied to a number (20 days against a 7-day window). | Claude | Try a variant that states the rule, such as "is a refund possible after 7 days?" |
 
 Q06 does not show that a document-level check is insufficient (the claim made earlier in this log): here the document-level and chunk-level checks agree. The chunk-level check is still the safer rule, because a document can contribute a chunk that does not hold the answer.
+
+## Runs since the first baseline (2026-12-13 to 2026-12-18)
+The first baseline above has 17 questions on Nova Micro. Later runs added questions and changed the prompt and then the model. The raw files are in [`scripts/rag/eval/results/`](../../scripts/rag/eval/results/README.md). The decision that came out of them is [D12](decisions.md).
+
+### Like-for-like comparison, 24 questions, 5 repetitions each
+Same corpus (v1), same retrieval (`top_k = 3`), judged by the same rule-based judge (Sal, rules version 2).
+
+| Model | Prompt | Quality per response | False refusals | "Not covered" note on already-complete answers | Partial questions handled |
+| --- | --- | --- | --- | --- | --- |
+| Nova Micro | v1 | 46% | 43% | 0% | 0 of 10 |
+| Nova Micro | v2 | 37% | 0% | 67% | 0 of 10 |
+| Nova Micro | v3 | 39% | 6% | 63% | 5 of 10 |
+| Nova Pro | v3, run 1 | 65% | 0% | 41% | 10 of 10 |
+| Nova Pro | v3, run 2 | 68% | 0% | 37% | 10 of 10 |
+| Nova Pro | v3, run 3 | 64% | 0% | 40% | 10 of 10 |
+
+Retrieval hit is 90% in every run (it does not depend on the prompt or the model). Q12 to Q14 (questions the documents cannot answer) are declined correctly in 5 of 5 responses in every run.
+
+### Run-to-run variation
+- Nova Micro, prompt v1, original 20 questions, six runs: quality per response 51% to 54% (mean 52.3%), false refusals 39% to 42%, retrieval hit 93.8% on average.
+- Nova Pro, prompt v3, 24 questions, three runs: quality per response 64% to 68% (mean 66%). With three runs this is an indication, not a confidence interval.
+
+### Compound questions Q24 to Q27 on the v1 prompt
+| Question | What happened with prompt v1 |
+| --- | --- |
+| Q24 (install on macOS and check the connection) | The answer is correct in every run, but 10 of 15 responses add a contradictory "not enough information" sentence at the end |
+| Q25 (webhooks and which plans include them) | Retrieval returns three chunks from the API document and never the plans table, so the plans half cannot be answered in any run |
+| Q26 (Pro support and a phone number) | Reports that the phone number is missing, but 3 of 15 add chat support, which belongs to the Business plan |
+| Q27 (restore an invoice and a customer) | 13 of 15 responses refuse completely instead of answering the invoice half |
+
+### Known limits of these numbers
+- The judge compares word overlap with the expected answer and looks for the refusal and gap-note sentences. It cannot see a true fact placed next to an invented one. On Q26, Nova Pro answers with email support and a response time of 2 business days (correct) in 14 of 15 responses, and adds chat support (wrong for the Pro plan) in all 15. The judge scores them as correct. A judge that checks each claim against the retrieved chunks is the next step (see [D13](decisions.md)).
+- The question set is small (24) and the documents are fictional. The numbers compare configurations with each other; they do not predict production quality.
+- Q15 ("It does not work, what do I do?") is still answered with an unrelated list of fixes. There is no clarification behaviour.
