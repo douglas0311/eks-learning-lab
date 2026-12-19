@@ -60,3 +60,54 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
 - **Status:** Parked
 - **Decision:** Do not design or cost the OpenSearch pipeline yet. The UI should later match the style (font, colours) of the author's small business.
 - **Why:** Keep discipline: finish measuring the current pipeline first.
+
+## D12. Generation model: Nova Pro with prompt v3
+- **Status:** Accepted (supersedes Nova Micro as the generation model)
+- **Context:** With Nova Micro and prompt v1, 41% of answerable questions were falsely refused even though retrieval had found the right chunks (6 runs, 20 questions, 5 repetitions each). Retrieval was stable across runs; generation was not, even at temperature 0. We changed one thing at a time.
+- **What we tried, in order (24 questions, 5 repetitions, same corpus, same retrieval):**
+
+| Step | Model | Prompt | Quality per response | False refusals | Gap note on already-complete answers |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | Nova Micro | v1 | about 52% (20 questions) | about 41% | none (feature did not exist) |
+| Prompt fix | Nova Micro | v2a (fixed phrase `Not covered by the knowledge base:`) | 37% | 0% | 67% |
+| Prompt fix, scoped | Nova Micro | v3 (note only for what the question asked) | 39% | 6% | 63% |
+| Model change | **Nova Pro** | **v3** | **64%, 65%, 68%** (3 runs) | **0%** | **37% to 41%** |
+
+- **Decision:** Generate with `us.amazon.nova-pro-v1:0` and prompt v3 (`prompt_sha256_12` `7766f9c83dcb`). The model is a Terraform variable limited to the verified Nova profiles (Micro, Lite, Pro), and the IAM policy lists the exact destination models for each profile.
+- **Why:** The prompt-only path reached its limit on Nova Micro. v2a removed the false refusals but made the model append a "not covered" note to almost every answer, and tightening the rule (v3) barely changed that. Changing only the model, with the prompt untouched, gave +26 points of quality and cut the over-flagging. The three Nova Pro runs spread over 4 points (64 to 68), narrow enough to start thinking about a CI threshold.
+- **Cost of the choice:** Nova Pro is roughly 23 times more expensive per token than Nova Micro (list prices checked on 2026-12-18 from third-party sources, to be confirmed on the AWS pricing page). One 120-response run costs about $0.07, so the lab budget does not change.
+- **Not solved by this decision:**
+  - Q26 (Pro-plan support): the model mixes the Business column into the Pro answer in 15 of 15 responses (it adds chat support, which Pro does not have). The rule-based judge scores these as correct because the expected fact is present. Only a judge that checks each claim against the chunks can see it (see D13).
+  - Residual gap notes (37% to 41%), mostly on Q05, Q06, Q16, Q18 and Q19.
+  - Q15 ("It does not work, what do I do?"): the answer is a dump of unrelated fixes instead of a clarifying question. A clarification rule is still to be written.
+- **Method note:** Q24 to Q27 are compound questions added for this experiment (two fully answerable, two partly answerable). Q25 fails retrieval whatever the model (the plans table is never in the top 3), so `top_k` or query decomposition is the next retrieval experiment.
+
+## D13. Judge model: Claude Haiku (with a second Claude judge), and one model per role
+- **Status:** Accepted, with a condition (see "Access")
+- **Context:** The rule-based judge measures word overlap with the expected answer. It misses a true fact placed next to an invented one (D12, Q26), and it cannot tell whether every claim in an answer is supported by the retrieved chunks. D8 already reserves an LLM for the cases the rules cannot decide.
+- **Decision:**
+  1. The rules stay as the first filter (free, repeatable, explainable). A Claude model judges only what the rules cannot decide, and checks groundedness claim by claim against the retrieved chunks.
+  2. **Primary judge:** Claude Haiku. **Second judge:** Claude Sonnet, used to measure disagreement with the primary judge and with the human labels.
+  3. The judge never belongs to the same model family as the generator.
+- **One model per role.** This project already runs more than one model, and each has a different job:
+
+| Role | Model | What it does | Where it is billed |
+| --- | --- | --- | --- |
+| System under test (the RAG) | Amazon Nova Pro | Generates the answers that are measured | AWS Bedrock |
+| Judge | Claude Haiku (primary), Claude Sonnet (second opinion) | Decides whether an answer is correct and grounded | AWS Bedrock |
+| Orchestrator and analyst | Claude, in the working conversation | Runs experiments, reads results, proposes changes; a person approves | Outside the lab account |
+
+- **Why Claude Haiku:** (a) a judge from another family than the generator avoids a model grading its own style, a known risk with LLM-as-judge setups; (b) it is cheap, so the judge can run on every response of every run; (c) the team already knows Claude's behaviour; (d) a second, stronger Claude judge lets us measure judge reliability instead of assuming it.
+- **Alternatives considered:**
+  - Nova Pro as judge: same model as the generator, so a self-preference risk and nothing to learn about independence.
+  - Nova Premier: same family as the generator and the most expensive Nova option.
+  - A single judge: nothing to compare against, so its errors would be invisible.
+  - Claude Opus: no clear benefit for this task over Sonnet, and more expensive. Not tested.
+- **Access (verified 2026-12-18 with a minimal request on this account, region us-east-1):** the newest models are listed as active inference profiles but are not available to this account (Claude Haiku 5.5, Sonnet 5, Sonnet 5.5, Opus 4.7, 4.8 and 5 returned `AccessDeniedException`). Available: **Claude Haiku 4.5** (`us.anthropic.claude-haiku-4-5-20251001-v1:0`), **Claude Sonnet 4.6** (`us.anthropic.claude-sonnet-4-6`), Opus 4.5 and 4.6. So the judges start on Haiku 4.5 and Sonnet 4.6. Moving to the 5.5 generation becomes a model-version change, and judge results from different versions must not be compared without re-calibrating.
+- **Estimated cost** (assumes about 1,500 input and 200 output tokens per judgement; list prices from third-party sources, not yet checked on the AWS page): Haiku 4.5 about $0.30 per 120 judgements; Sonnet 4.6 about $0.90. A full session stays under a few dollars.
+- **Conditions before trusting the judge:**
+  1. Calibrate against the human labels already made (agreement and each disagreement read by hand).
+  2. Compare Haiku against Sonnet and review where they differ.
+  3. Run it on Q26: the judge must flag "chat support on the Pro plan" as unsupported by the chunks.
+- **Operating requirements (the multi-model part):** every judge call is logged with its own `model_id`, judge prompt version and hash, input and output tokens, so that cost per role and judge drift can be audited. A change in the judge model or prompt is a new version, not an edit.
+- **Open:** how often to re-run the calibration; whether a disagreement between judges should block a CI gate or only raise a review item.
