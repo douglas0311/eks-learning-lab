@@ -198,3 +198,10 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
   3. Q15 (clarification rule, prompt v5).
   4. Retrieval alternatives only if still needed: re-ranking or query rewriting, since the needed chunk is at rank 6 or 7, not far from the top.
 
+## D17. The destroy removes the source bucket too (`destroy-all`)
+- **Status:** Accepted (2026-12-25), proposed by Douglas.
+- **Context:** The lab is destroyed after every session, but the source bucket lived in its own stack (`infra/rag-data`) and survived `destroy` on purpose, "to preserve source documents". The runbook uploads corpus v1 from the repo in every session anyway, so keeping the bucket saved nothing, left a resource alive, and the versioning kept adding a version for each upload (19 objects, 72 versions on 2026-12-25).
+- **Decision:** Add `force_destroy` to the `knowledge_base` module (default false, set to true only in `infra/rag-data`) and a new `destroy-all` action in the RAG Lab workflow. `destroy` keeps its old behavior. `destroy-all` destroys the runtime first (it owns the bucket notification), then the source bucket, and checks that the state is empty and the bucket is gone.
+- **Why it applies the configuration before destroying:** `force_destroy` is stored in the state. A bucket created before this change has no `true` there, so a plain destroy of a non-empty versioned bucket would fail. The apply stores it first.
+- **Risk:** deleting every version is permanent. It is acceptable because the corpus lives in the repo (`scripts/rag/eval/corpus/`). The Terraform state bucket is not touched.
+

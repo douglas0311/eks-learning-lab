@@ -3,13 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'plan, deploy (includes smoke test), or destroy runtime (preserves source documents)'
+        description: 'plan, deploy (includes smoke test), destroy (runtime only, keeps source documents), or destroy-all (runtime and source bucket)'
         type: choice
-        options: [plan, deploy, destroy]
+        options: [plan, deploy, destroy, destroy-all]
         default: plan
         required: true
       confirm_destroy:
-        description: 'For destroy, type rag-interview'
+        description: 'For destroy or destroy-all, type rag-interview'
         type: string
         default: ''
 permissions:
@@ -43,7 +43,7 @@ jobs:
           ACTION: ${{ inputs.action }}
           CONFIRM: ${{ inputs.confirm_destroy }}
         run: |
-          case "$ACTION" in plan|deploy) ;; destroy) test "$CONFIRM" = rag-interview ;; *) exit 1 ;; esac
+          case "$ACTION" in plan|deploy) ;; destroy|destroy-all) test "$CONFIRM" = rag-interview ;; *) exit 1 ;; esac
       - name: Build PDF layer and run offline tests
         run: |
           python -m pip install -r modules/knowledge_base_query/tests/requirements.txt reportlab==4.4.3
@@ -61,8 +61,8 @@ jobs:
         run: |
           test "$(aws sts get-caller-identity --query Account --output text)" = 490224159848
           test "$(aws s3api get-bucket-versioning --bucket "$STATE_BUCKET" --query Status --output text)" = Enabled
-      - name: Prepare persistent source bucket
-        if: inputs.action != 'destroy'
+      - name: Prepare source bucket
+        if: inputs.action == 'plan' || inputs.action == 'deploy'
         env:
           ACTION: ${{ inputs.action }}
         run: |
@@ -76,7 +76,7 @@ jobs:
           terraform -chdir=infra/rag init -input=false -lockfile=readonly
           terraform -chdir=infra/rag validate
       - name: Plan or apply runtime
-        if: inputs.action != 'destroy'
+        if: inputs.action == 'plan' || inputs.action == 'deploy'
         env:
           ACTION: ${{ inputs.action }}
         run: |
@@ -85,13 +85,28 @@ jobs:
       - name: End-to-end smoke test
         if: inputs.action == 'deploy'
         run: bash scripts/rag/smoke.sh
-      - name: Destroy runtime only
-        if: inputs.action == 'destroy'
+      - name: Destroy runtime
+        if: inputs.action == 'destroy' || inputs.action == 'destroy-all'
         run: |
           aws s3api head-object --bucket "$STATE_BUCKET" --key rag-interview/terraform.tfstate > /dev/null
           terraform -chdir=infra/rag plan -destroy -lock-timeout=5m -out=destroy.tfplan
           terraform -chdir=infra/rag apply -lock-timeout=5m destroy.tfplan
           test "$(terraform -chdir=infra/rag state list | wc -l | tr -d ' ')" = 0
+      - name: Destroy source bucket and its documents
+        if: inputs.action == 'destroy-all'
+        run: |
+          # Runs after the runtime destroy: the runtime owns the bucket notification.
+          # force_destroy is read from the state, so apply the current config first
+          # (it stores force_destroy = true) and only then destroy.
+          aws s3api head-object --bucket "$STATE_BUCKET" --key rag-interview/data.tfstate > /dev/null
+          terraform -chdir=infra/rag-data init -input=false -lockfile=readonly
+          terraform -chdir=infra/rag-data validate
+          terraform -chdir=infra/rag-data plan -lock-timeout=5m -out=data-sync.tfplan
+          terraform -chdir=infra/rag-data apply -lock-timeout=5m data-sync.tfplan
+          terraform -chdir=infra/rag-data plan -destroy -lock-timeout=5m -out=data-destroy.tfplan
+          terraform -chdir=infra/rag-data apply -lock-timeout=5m data-destroy.tfplan
+          test "$(terraform -chdir=infra/rag-data state list | wc -l | tr -d ' ')" = 0
+          if aws s3api head-bucket --bucket rag-interview-lab-knowledge-source 2>/dev/null; then echo "Source bucket still exists"; exit 1; fi
       - name: Preserve recovery state and report
         if: always()
         env:
@@ -102,4 +117,5 @@ jobs:
               aws s3 cp "infra/$root/errored.tfstate" "s3://$STATE_BUCKET/rag-interview/recovery/$GITHUB_RUN_ID/$root.tfstate" --sse AES256 --only-show-errors
             fi
           done
-          echo "Action: $ACTION. Inspect every step: a failed smoke test may leave deployed resources. Run destroy manually after investigation. Source documents and backend state are preserved." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ACTION" = destroy-all ]; then KEPT="Backend state is preserved. Source documents were destroyed."; else KEPT="Source documents and backend state are preserved."; fi
+          echo "Action: $ACTION. Inspect every step: a failed smoke test may leave deployed resources. Run destroy manually after investigation. $KEPT" >> "$GITHUB_STEP_SUMMARY"

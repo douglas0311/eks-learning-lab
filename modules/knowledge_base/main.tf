@@ -1,5 +1,6 @@
 resource "aws_s3_bucket" "knowledge_source" {
-  bucket = "${var.project_name}-${var.environment}-knowledge-source"
+  bucket        = "${var.project_name}-${var.environment}-knowledge-source"
+  force_destroy = var.force_destroy
 
   tags = {
     Name        = "${var.project_name}-${var.environment}-knowledge-source"
