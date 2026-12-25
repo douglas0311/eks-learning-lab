@@ -50,7 +50,7 @@ Do not copy documents into `~/Desktop/Elias/PDFs` any more. The uploader sends e
    ```
    Then open the pull request from the URL that `git push` prints and merge it on GitHub. The branch name `results-baseline-v1-v2` is an example: for another run, change `baseline-v1-v2` to a new short name (no `< >`). Add a row for each new file in `results/README.md`.
 8. **Optional: investigate.** Use the agent once it exists, or inspect the result JSON by hand.
-9. **Destroy.** Workflow *RAG Lab*, `action = destroy`, field `confirm_destroy` = `rag-interview` (exactly that text). Check that the run is green.
+9. **Destroy.** Workflow *RAG Lab*, `action = destroy-all`, field `confirm_destroy` = `rag-interview` (exactly that text). It destroys the runtime and then the source bucket. Check that the run is green. Use `action = destroy` only if you want to keep the uploaded documents.
 
 ## If something fails
 

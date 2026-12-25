@@ -4,7 +4,7 @@
 Terraform independiente: S3 fuente, S3 Vectors, ingesta PDF, consulta Titan/Nova Micro, API Gateway, CloudFront y web con evidencia recuperada. Usa nombres `rag-interview-lab-*`; no administra ni importa recursos EKS ni el RAG local anterior. Los módulos proceden del RAG local; las raíces antiguas y sus políticas para el usuario personal no se incorporan.
 
 Dos estados remotos en el bucket existente `douglas-sre-s3-terraform-state`:
-- `rag-interview/data.tfstate`: fuente versionada persistente.
+- `rag-interview/data.tfstate`: bucket fuente versionado (se conserva con `destroy`, se destruye con `destroy-all`).
 - `rag-interview/terraform.tfstate`: runtime, vectores y web.
 
 Ambos usan cifrado y bloqueo nativo S3. No crea el bucket de estado. Destruir runtime conserva PDFs y estado, pero elimina embeddings. Los documentos deben reingerirse tras recrear el índice. El smoke test lo hace explícitamente para su fixture; no reingiere todo el corpus.
@@ -26,7 +26,8 @@ No repetir create si la política ya existe; revisar la versión existente. El r
 GitHub → Actions → **RAG Lab** → Run workflow → rama **main**.
 - `plan`: valida y muestra planes; no aplica.
 - `deploy`: aplica fuente y runtime, luego prueba ingesta y consulta desde CloudFront. Revisar el paso End-to-end smoke test y la URL en Summary.
-- `destroy`: escribir `rag-interview` en confirm_destroy. Solo destruye runtime; conserva fuente y estado. No necesita vaciar buckets fuente ni usa estados de EKS.
+- `destroy`: escribir `rag-interview` en confirm_destroy. Solo destruye runtime; conserva fuente y estado.
+- `destroy-all`: igual confirmación. Destruye el runtime y luego el bucket fuente con todos sus objetos y versiones (primero aplica la configuración para guardar `force_destroy = true` en el estado). Conserva solo el estado remoto. El corpus está en el repo, así que se vuelve a subir en la siguiente sesión. No necesita vaciar buckets fuente ni usa estados de EKS.
 
 No hay ejecución automática en push. El workflow RAG Checks valida PR sin credenciales AWS. No publicar planes/estados como artifacts públicos. En un fallo de persistencia se intenta guardar errored.tfstate en el prefijo privado de recuperación.
 

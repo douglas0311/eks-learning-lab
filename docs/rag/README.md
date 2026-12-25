@@ -2,7 +2,7 @@
 
 A hands-on project: build a small RAG system on AWS, measure how it fails, and then build an agent that investigates bad answers and tells me which stage failed (retrieval or generation).
 
-The lab is destroyed after every working session. Source documents and Terraform state are preserved; vectors are not (see [pipeline.md](pipeline.md)).
+The lab is destroyed after every working session. The Terraform state is always preserved. With `destroy-all` the source bucket is destroyed too; with `destroy` only the runtime is, and the source documents stay (see [pipeline.md](pipeline.md)).
 
 ## Documents
 

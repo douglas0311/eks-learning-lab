@@ -18,9 +18,10 @@ provider "aws" {
   default_tags { tags = { Project = "rag-interview", Environment = "lab", ManagedBy = "Terraform" } }
 }
 module "source" {
-  source       = "../../modules/knowledge_base"
-  project_name = "rag-interview"
-  environment  = "lab"
+  source        = "../../modules/knowledge_base"
+  project_name  = "rag-interview"
+  environment   = "lab"
+  force_destroy = true
 }
 
 output "source_bucket" { value = module.source.bucket_name }
