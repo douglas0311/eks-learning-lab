@@ -1,6 +1,6 @@
 # Service level objectives (SLOs)
 
-Written 2026-12-17.
+Written 2026-12-17. Updated 2026-12-25: the quality SLO is split in two (see Decisions 4 and 5).
 
 ## Terminology
 
@@ -12,13 +12,16 @@ Written 2026-12-17.
 | Threshold | The point where an alert fires. It is not the SLO: a threshold warns before the SLO is lost |
 | Burn rate | How fast the error budget is being spent. Alerts on burn rate warn early without paging for every single error |
 
-## The three SLOs, in priority order
+## The SLOs, in priority order
 
 | # | SLO | Why this position |
 | --- | --- | --- |
-| 1 | **Quality:** 90% of answers are correct and grounded (supported by the retrieved chunks) on the golden set | A fast but wrong answer is worse than a slow and correct one |
-| 2 | **Availability:** 99% of queries return without error | Error budget is 1%. If it is spent, changes stop until the system is stable |
-| 3 | **Latency:** 95% of answers in under 5 seconds, as the user sees it (API Gateway `Latency`) | Matters, but only after the answer is right and the service is up |
+| 1 | **Groundedness:** 98% of answers contain no claim that is unsupported or contradicted by the retrieved chunks, on the golden set *(proposed target, to confirm with v4 data)* | A fast but wrong answer is worse than a slow and correct one. This is the SLO that protects the user from false information, so it is the strictest |
+| 2 | **Completeness:** 90% of answers respond to what was asked, with no false refusal and no "not covered" note about something the question did not ask | An answer can be true and still unhelpful or confusing. Important, but it does not mislead |
+| 3 | **Availability:** 99% of queries return without error | Error budget is 1%. If it is spent, changes stop until the system is stable |
+| 4 | **Latency:** 95% of answers in under 5 seconds, as the user sees it (API Gateway `Latency`) | Matters, but only after the answer is right and the service is up |
+
+Groundedness and completeness together replace the single "quality" SLO of 2026-12-17. Both are release gates measured on the golden set (see caveat 1).
 
 ## Four-layer architecture
 
@@ -34,6 +37,22 @@ In the lab all four layers live in CloudWatch: logs, then metrics, then CloudWat
 1. **Latency SLI is user-perceived latency.** The SLI is the API Gateway `Latency` metric (request in, response out), p95 under 5 seconds. The Lambda `total_ms` in the TRACE stays as a diagnostic: if the SLI is breached, comparing the two shows whether the time is lost inside the Lambda or on the way. Real browser latency (CloudWatch Synthetics or RUM) is left for the incidents weeks. Cold starts affect p95, so they are expected to show up here.
 2. **Quality is measured offline from now on.** Each evaluation run is scored with Sal (`tools/metrics.py`), so by weeks 3 and 4 there is a history of real numbers instead of guesses. Tracked metrics: quality per response, quality per question (majority), false refusals on answerable questions, retrieval hit rate, errors, and unstable questions.
 3. **No CI threshold until we know the run-to-run variation.** The system is not deterministic even at temperature 0 (for example Q01 gives different answers with identical chunks). The gate threshold will come from repeating the baseline several times and measuring how much quality moves between runs, not from a number chosen in advance.
+
+4. **Quality is split in two: groundedness and completeness (2026-12-25).** One number hid which problem was failing: an invented fact and an unneeded "not covered" note counted the same. Now:
+   - **Groundedness:** the share of responses where no claim is `unsupported` or `contradicted` against the retrieved chunks. It is judged claim by claim by the LLM judge (see D13 and D14 in [decisions.md](../decisions.md)). Declines and refusals have no claims, so they count as grounded. It carries the most weight.
+   - **Completeness:** the share of responses that answer what was asked, with no false refusal and no spurious gap note. This is what the rule-based judge measured as "quality" until now. It does not check groundedness.
+   - Reading the two together: high groundedness with low completeness means the system is safe but unhelpful; the opposite means it is helpful but invents things.
+5. **First measurement of both (Nova Pro, prompt v3, three runs of 120 responses, 2026-12-18 data, judged 2026-12-25).**
+
+| Metric | Run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- |
+| Groundedness | 95.8% (115/120) | 95.8% (115/120) | 95.8% (115/120) |
+| Completeness | 65% (78/120) | 68% (82/120) | 64% (77/120) |
+
+   - **All groundedness failures are Q26** (the answer adds chat support to the Pro plan, which belongs to Business): 5 of 5 responses in each run. No other question had an unsupported or contradicted claim.
+   - Completeness failures are mostly spurious gap notes (Q05, Q06, Q16, Q18, Q19, Q25), plus Q15 (needs a clarifying question) and retrieval on Q25.
+   - Targets: groundedness is 2 points under its proposed 98% and fails on one question; completeness is about 25 points under 90%. The next experiment (prompt v4) attacks completeness; Q26 is a separate fix.
+   - `tools/metrics.py` does not compute this split yet; the figures above come from the judge class counts. Making it compute both is pending.
 
 ### Baseline numbers (Sal v1 judge, 5 repetitions per question, top_k = 3)
 
@@ -69,6 +88,6 @@ These came up while writing this document. They do not change the order of the S
 
 1. **The quality SLO is not like the other two.** Availability and latency are measured on live traffic. A golden set is a fixed list of questions, so "90% on the golden set" is a **release gate** (CI blocks a worse change), not a 30-day production SLI with burn rate. Measuring quality in production needs sampled live answers judged by Sal or an LLM, or user feedback. Partly decided: quality is measured offline now (see Decisions); production sampling is still open.
 2. **The baseline is far from the target.** On 2026-12-13, with the deterministic judge (Sal v1) and corpus v2, 10 of 23 questions had a correct or correctly declined majority answer (about 43%). Full baseline numbers are in Decisions above. An SLO of 90% is a target to reach, not a level the system holds today. Until it is reached, track it as a target with milestones, not as an alerting SLO.
-3. **"Grounded" is not measured yet.** Sal v1 checks refusals and word overlap with the expected answer. Groundedness (every claim supported by the chunks) needs a judge that compares answer and chunks. This is week 3 and 4 work.
+3. **Groundedness is now measured, with limits.** Resolved in part on 2026-12-25 with an LLM judge (Claude Haiku 4.5, prompt j1) that checks each claim against the chunks (see Decision 5). Limits: it was validated on nine simple tampered answers and on three real runs, not on subtle paraphrases; the judge and the generator are different families, but both judges tried so far are Claude. Calibration against more human labels is still open.
 4. **Low traffic makes percentages noisy.** With a few dozen requests per day, one error is several percent. Use a long window or synthetic traffic (the evaluation set) to get meaningful numbers.
 5. **Which latency?** Resolved, see Decisions above: user-perceived latency through API Gateway, with `total_ms` for diagnosis.

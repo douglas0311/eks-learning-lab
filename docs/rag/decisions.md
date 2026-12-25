@@ -104,7 +104,7 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
   - Nova Premier: same family as the generator and the most expensive Nova option.
   - A single judge: nothing to compare against, so its errors would be invisible.
   - Claude Opus: no clear benefit for this task over Sonnet, and more expensive. Not tested.
-- **Access (verified 2026-12-18 with a minimal request on this account, region us-east-1):** the newest models are listed as active inference profiles but are not available to this account (Claude Haiku 5.5, Sonnet 5, Sonnet 5.5, Opus 4.7, 4.8 and 5 returned `AccessDeniedException`). Available: **Claude Haiku 4.5** (`us.anthropic.claude-haiku-4-5-20251001-v1:0`), **Claude Sonnet 4.6** (`us.anthropic.claude-sonnet-4-6`), Opus 4.5 and 4.6. So the judges start on Haiku 4.5 and Sonnet 4.6. Moving to the 5.5 generation becomes a model-version change, and judge results from different versions must not be compared without re-calibrating.
+- **Access (verified 2026-12-18 with a minimal request on this account, region us-east-1):** the newest models are listed as active inference profiles but are not available to this account (Claude Haiku 5.5, Sonnet 5, Sonnet 5.5, Opus 4.7, 4.8 and 5 returned `AccessDeniedException`). Available: **Claude Haiku 4.5** (`us.anthropic.claude-haiku-4-5-20251001-v1:0`), **Claude Sonnet 4.6** (`us.anthropic.claude-sonnet-4-6`), Opus 4.5 and 4.6. So the judges start on Haiku 4.5 and Sonnet 4.6. Moving to the 5.5 generation becomes a model-version change, and judge results from different versions must not be compared without re-calibrating. **Correction (2026-12-19):** the Claude calls actually failed on this account with "Model use case details have not been submitted" until the one-time Anthropic use-case form was filed in the Bedrock console (it is per account, and in the legacy console UI it appears as a modal). After it was filed on 2026-12-19, Haiku 4.5 and Sonnet 4.6 worked. The "verified 2026-12-18" statement above was wrong.
 - **Estimated cost** (assumes about 1,500 input and 200 output tokens per judgement; list prices from third-party sources, not yet checked on the AWS page): Haiku 4.5 about $0.30 per 120 judgements; Sonnet 4.6 about $0.90. A full session stays under a few dollars.
 - **Conditions before trusting the judge:**
   1. Calibrate against the human labels already made (agreement and each disagreement read by hand).
@@ -112,3 +112,28 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
   3. Run it on Q26: the judge must flag "chat support on the Pro plan" as unsupported by the chunks.
 - **Operating requirements (the multi-model part):** every judge call is logged with its own `model_id`, judge prompt version and hash, input and output tokens, so that cost per role and judge drift can be audited. A change in the judge model or prompt is a new version, not an edit.
 - **Open:** how often to re-run the calibration; whether a disagreement between judges should block a CI gate or only raise a review item.
+
+- **Status of the conditions (2026-12-25):**
+  1. Calibration against human labels: partial. The LLM judge was run on three Nova Pro runs and agreed with the rule judge everywhere except Q26. Calibration against the six labelled questions (Q05, Q08, Q16, Q17, Q18, Q21) with the LLM judge is still to do.
+  2. Haiku against Sonnet: done on run 1 (105 responses judged by both): 0 disagreements. Both are Claude, so a shared blind spot is still possible.
+  3. Q26: done. The judge flags "chat support with a response time of 4 hours" as contradicted (it belongs to the Business column) in 15 of 15 responses.
+
+## D14. Quality is reported as two metrics: groundedness and completeness
+- **Status:** Accepted (2026-12-25). Targets are proposals until v4 data exists.
+- **Context:** The single "quality" number mixed two different failures. The LLM judge (D13) showed that Nova Pro invents or misattributes a fact in only one question (Q26), while the larger gap to the 90% target comes from correct answers carrying a spurious "Not covered by the knowledge base:" note, from Q15 (no clarifying question) and from Q25 (retrieval).
+- **Decision:**
+  1. **Groundedness** (no unsupported or contradicted claim, judged claim by claim) and **completeness** (answers what was asked, no false refusal, no spurious gap note) are reported separately. Groundedness has the higher weight and the stricter target (proposed 98%); completeness keeps 90%.
+  2. The rule-based judge keeps measuring completeness. The LLM judge measures groundedness and only runs on answers that have content.
+  3. `tools/metrics.py` will report both numbers; until then they are derived from the judge class counts.
+- **Why:** An invented fact misleads the user; an unneeded note only confuses. Separate numbers show which one fails and let each be fixed and gated on its own. A single combined number would also hide a regression in one behind an improvement in the other.
+- **First numbers (Nova Pro, prompt v3, 3 runs):** groundedness 95.8% in all three runs (only Q26 fails); completeness 65%, 68%, 64%. Details in [slos.md](observability/slos.md).
+- **Evidence that the LLM judge works:**
+  - **Real runs:** 315 judge calls on three runs, 0 invalid replies. Haiku and Sonnet disagreed on 0 of 105 responses (run 1).
+  - **Tampered answers:** 11 answers built from real ones (`tests/adversarial/` in Sal): 9 had one fact changed (a number, a menu, a file name, an invented command, an invented integration, a value from another plan), 2 were left untouched as controls. The judge flagged all 9 (as `contradicted` or `unsupported`, matching the type of change), including the plan-attribution case (Business rate limit written under Pro), and did not flag either control.
+  - **The rule judge cannot do this:** it classified all 9 tampered answers as correct, because the expected words are still there.
+- **Limits of the evidence:** nine cases is a smoke test, not a detection rate. The changes were visible (a number, a menu); a paraphrase that changes the meaning without touching a figure is untested. Both judges are Claude. The test must be extended before groundedness is used as a CI gate.
+- **Open:**
+  - Whether a correct answer with a spurious gap note should count against groundedness (current answer: no, only against completeness).
+  - Exact class mapping for completeness (how `correct_partial` on compound questions counts).
+  - A judge from another family, and subtler tampered cases (j2).
+  - CI thresholds: groundedness run-to-run spread is 0 in three runs, which is not enough runs to set a gate.
