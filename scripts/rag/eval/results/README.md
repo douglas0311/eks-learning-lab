@@ -14,6 +14,7 @@ Raw responses of the evaluation runs. One file per run.
 | `nova-micro-prompt-v2-20261218.json` | v1 | 24 | 5 | Nova Micro, prompt v2 (the fixed-phrase text). Direct invocation |
 | `nova-micro-prompt-v3-20261218.json` | v1 | 24 | 5 | Nova Micro, prompt v3 (gap note scoped to what the question asks) |
 | `nova-pro-prompt-v3-run1-20261218.json`, `...run2...`, `...run3...` | v1 | 24 | 5 each | Nova Pro, prompt v3, three runs |
+| `baseline-20261225T193816Z.json`, `...T193934Z.json`, `...T194012Z.json` | v1 | 24 | 5 each | Nova Pro, **prompt v4** (`e9e7f45a6eb4`), three consecutive runs on 2026-12-25 with `run_eval.py --corpus v1`, same lab and code. The Lambda logs showed 363 requests with `prompt_version` v4 and that hash (360 from the runs plus 3 manual checks). Like-for-like with the three prompt v3 Nova Pro files above. These files carry no prompt metadata, so the prompt version is recorded here |
 
 ## Format of the direct-invocation files
 
@@ -25,7 +26,7 @@ The files from 2026-12-13 and the `baseline-v1-20261218T17...` files were produc
 
 Files written by `run_eval.py` have a different layout (`responses` with `retrieved`). The agent's judge must read both.
 
-The files whose names start with `nova-` use the same layout as the direct-invocation files, plus top-level metadata: `prompt_version`, `prompt_sha256_12`, `generation_model` and a short `note`. Prompt hashes: v1 `a12e5116b070`, v2 `bfdbc27f7836`, v3 `7766f9c83dcb`.
+The files whose names start with `nova-` use the same layout as the direct-invocation files, plus top-level metadata: `prompt_version`, `prompt_sha256_12`, `generation_model` and a short `note`. Prompt hashes: v1 `a12e5116b070`, v2 `bfdbc27f7836`, v3 `7766f9c83dcb`, v4 `e9e7f45a6eb4`.
 
 ## Findings
 
