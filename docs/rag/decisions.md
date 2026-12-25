@@ -151,22 +151,22 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
 
 | | v3 | v4 |
 | --- | --- | --- |
-| Completeness | 65%, 68%, 64% | 81%, 81%, 83% |
+| Completeness (original evaluation set) | 65%, 68%, 64% (mean 65.8%) | 81%, 81%, 83% (mean 81.7%) |
+| Completeness (Q06 revised, see below) | 65%, 68%, 66% (mean 66.4%) | 85%, 85%, 88% (mean 85.8%) |
 | Groundedness | 95.8% in all three | 100% in all three |
 | Spurious gap notes | 37, 33, 36 | 13, 13, 10 |
 
-  All five criteria were met. Completeness gained about 16 points, twice the minimum.
+  All five criteria were met on the original evaluation set. Completeness gained about 16 points, twice the minimum (about 19 points after the Q06 revision).
 - **Not expected:** Q26 stopped mixing in the Business plan's chat support (0 of 15 responses mention chat, against 15 of 15 with v3). v4 was not designed for it. A likely cause is the stop rule and the example that says not to mention other plans, but this was not isolated, so treat it as an observation.
 - **Still failing, same in all three runs:**
-  - Q19: the answer does not say the Free plan has no API; it adds a note about the Free plan limit.
-  - Q25: the plans table is not in the top 3 chunks (retrieval).
-  - Q06: only the first sentence is given, the steps are missing; probably retrieval as well.
+  - Q19: the answer does not say the Free plan has no API; it adds a note about the Free plan limit. The chunks that state it (`05-plan-limits.md` chunk 0 and `04-api-integration-faq.md` chunk 1) are not in the top 3, so this is also retrieval.
+  - Q25: the plans table (`05-plan-limits.md`, chunk 0) is not in the top 3 chunks; the three retrieved chunks are all from `04-api-integration-faq.md`. Retrieval.
+  - Q06 (resolved as an evaluation-set problem, 2026-12-25): the answer says only "permission problems are reported as 403, never as a 5XX". The chunk with the steps (`03-error-codes.md`, chunk 9) is in the top 3, so it is not retrieval; v4 answers the question as asked (is it permissions?). The evaluation set expected the next steps too (request ID, status page, retry, contact Support). **Decision (Douglas): the answer is correct as given.** The ground truth and expected facts of Q06 were revised (a `note` field in the evaluation set records why) and both v3 and v4 were re-scored with the revised set. This was decided after seeing the results, so it is recorded here: it moves the v4 completeness mean from 81.7% to 85.8% and the v3 mean from 65.8% to 66.4%, and the original figures are kept in the table above.
   - Q15: the answer is now only a "not covered" note instead of a dump of fixes. Both versions fail; neither asks what is not working. A clarification rule is still to be written.
   - Q18: gap note in 3 of 5 responses in two runs, none in the third.
 - **Method and evidence that v4 was running:** the lab was deployed from `main` with the v4 code, the corpus v1 was uploaded, and `run_eval.py --corpus v1` was run three times in a row. The Lambda logs showed 363 requests with `prompt_version` v4 and `prompt_sha256_12` `e9e7f45a6eb4`. The LLM judge (Haiku, prompt j1) ran 111 calls with 0 invalid replies, at about $0.2. The lab was destroyed afterwards and checked in all regions. Raw data: [`scripts/rag/eval/results/`](../../scripts/rag/eval/results/README.md).
 - **Limits:** three runs of one change, so the size of the gain is reliable but the cause of each effect is not isolated. The groundedness figure depends on a judge validated on simple tampered answers (D14). The invented examples may need rewriting if the corpus changes domain.
 - **Next, one change at a time:**
-  1. `top_k` from 3 to 5 (Q25 and probably Q06 are retrieval problems; a prompt cannot fix them). Same method and criteria set before the run.
+  1. More retrieved chunks (`top_k`): Q25 and Q19 both need `05-plan-limits.md` chunk 0, which the top 3 misses. Design and pre-registered criteria in [experiments/top-k.md](experiments/top-k.md).
   2. A clarification rule for Q15 (prompt v5).
-  3. Q19 (a question with a false premise whose key fact is "the Free plan has no API").
 

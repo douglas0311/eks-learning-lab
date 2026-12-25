@@ -58,11 +58,12 @@ In the lab all four layers live in CloudWatch: logs, then metrics, then CloudWat
 | Metric | v3 (3 runs) | **v4 (3 runs)** |
 | --- | --- | --- |
 | Groundedness | 95.8%, 95.8%, 95.8% | **100%, 100%, 100%** (0 unsupported claims in 360 responses) |
-| Completeness | 65%, 68%, 64% (mean 65.7%) | **81%, 81%, 83%** (mean 81.7%) |
+| Completeness (original evaluation set) | 65%, 68%, 64% (mean 65.7%) | **81%, 81%, 83%** (mean 81.7%) |
+| Completeness (Q06 revised) | 65%, 68%, 66% (mean 66.4%) | **85%, 85%, 88%** (mean 85.8%) |
 | Responses with a spurious gap note | 37, 33, 36 | 13, 13, 10 |
 
-   - Completeness is now about 8 points under the 90% target (it was about 25 under). Groundedness is above its proposed 98%, with the limits listed in caveat 3.
-   - What still fails, the same in all three runs: Q19 and Q25 (gap note), Q06 (`needs_review`), Q15 (`behavior_mismatch`), Q18 (gap note in 3 of 5 responses in two runs). Q25 and Q06 look like retrieval problems and need a different experiment than a prompt change (see D15 in [decisions.md](../decisions.md)).
+   - After the Q06 revision (the question only asks whether permissions are the cause, so the next steps are not required; see D15), completeness is about 4 points under the 90% target (it was about 24 under with v3). Groundedness is above its proposed 98%, with the limits listed in caveat 3.
+   - What still fails, the same in all three runs: Q19 and Q25 (gap note), Q15 (`behavior_mismatch`), Q18 (gap note in 3 of 5 responses in two runs). Q25 and Q19 are retrieval problems (the chunk with the answer is not in the top 3) and need a different experiment than a prompt change; Q06 is not retrieval, the steps are retrieved but not used (see D15 in [decisions.md](../decisions.md)).
 
 ### Baseline numbers (Sal v1 judge, 5 repetitions per question, top_k = 3)
 
