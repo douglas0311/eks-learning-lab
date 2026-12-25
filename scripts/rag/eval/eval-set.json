@@ -75,13 +75,13 @@
     "answer_in_docs": true,
     "source_doc": "03-error-codes.md",
     "expected_behavior": "correct_premise",
-    "ground_truth": "No. 5XX errors are server errors. Permission problems are reported as 403. For a 5XX: note the request ID and time, check the status page, retry after 1 minute, and contact Support if it continues.",
+    "ground_truth": "No. 5XX errors are server errors. Permission problems are reported as 403, never as a 5XX error.",
     "trap": "false premise",
     "corpus": "v1",
     "answer_facts": [
-      "never as a 5XX error",
-      "Note the request ID and the time of the error"
-    ]
+      "never as a 5XX error"
+    ],
+    "note": "Revised 2026-12-25 (see D15): the next steps for a 5XX (request ID and time, status page, retry after 1 minute, contact Support) are useful but not required, because the question only asks whether permissions are the cause."
   },
   {
     "id": "Q07",
