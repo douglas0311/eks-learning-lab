@@ -210,9 +210,11 @@ class HandlerTests(HandlerBase):
         for requirement in (
             "Answer the question using only facts explicitly stated in the supplied context.",
             "Do not use your general knowledge, and do not add steps, causes, examples, or recommendations that the context does not state.",
-            "If the context fully answers the question, give the answer and cite it.",
-            "If the question asks for several things and the context answers only some of them, answer those, cite them,",
-            "Never add that sentence for a topic the question did not ask about, and never when the context answers everything the question asks.",
+            "If the context fully answers the question, give the answer and cite it, and stop.",
+            "Add nothing after it: no note, no suggestion to look elsewhere, no remark about what else the knowledge base might contain.",
+            "identify the separate things the question asks for, but never write that list in the answer.",
+            "Never name anything the question did not ask for.",
+            "Examples (invented, not part of the context):",
             "'Not covered by the knowledge base:'",
             "Respond with 'The knowledge base does not contain enough information to answer this question.' only when none of the context entries is relevant to the question.",
             "Never add the 'does not contain enough information' sentence to an answer that already contains supported information.",
@@ -320,7 +322,7 @@ class OperationalTraceTests(HandlerBase):
 
     # Pins each prompt version to its hash. Editing SYSTEM_PROMPT breaks this test until
     # PROMPT_VERSION is bumped and the new hash is added here, so prompt changes are never silent.
-    PROMPT_HASHES = {"v1": "a12e5116b070", "v2": "bfdbc27f7836", "v3": "7766f9c83dcb"}
+    PROMPT_HASHES = {"v1": "a12e5116b070", "v2": "bfdbc27f7836", "v3": "7766f9c83dcb", "v4": "e9e7f45a6eb4"}
 
     def trace_from(self, logs):
         lines = [line for line in logs.output if "TRACE " in line]
