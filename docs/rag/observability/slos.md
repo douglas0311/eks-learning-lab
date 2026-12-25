@@ -64,6 +64,7 @@ In the lab all four layers live in CloudWatch: logs, then metrics, then CloudWat
 
    - After the Q06 revision (the question only asks whether permissions are the cause, so the next steps are not required; see D15), completeness is about 4 points under the 90% target (it was about 24 under with v3). Groundedness is above its proposed 98%, with the limits listed in caveat 3.
    - What still fails, the same in all three runs: Q19 and Q25 (gap note), Q15 (`behavior_mismatch`), Q18 (gap note in 3 of 5 responses in two runs). Q25 and Q19 are retrieval problems (the chunk with the answer is not in the top 3) and need a different experiment than a prompt change; Q06 is not retrieval, the steps are retrieved but not used (see D15 in [decisions.md](../decisions.md)).
+7. **Third measurement: `top_k` = 7 (2026-12-25), not adopted.** Same prompt (v4), model and questions, three runs. Groundedness 99.2%, 99.2% and 100%; completeness 86.7%, 88.3% and 87.5% with the rule judge (about 90.8% if the Q25 answers that the rule judge could not decide are counted as correct, which a person confirmed). It fixed Q25 and broke Q19 (false refusals, 12 of 15), so the default stays at `top_k` = 3 (see D16 in [decisions.md](../decisions.md)). Latency at `top_k` = 7: p95 1.39 s, well under the 5 s objective.
 
 ### Baseline numbers (Sal v1 judge, 5 repetitions per question, top_k = 3)
 

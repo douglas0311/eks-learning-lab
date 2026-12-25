@@ -170,3 +170,31 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
   1. More retrieved chunks (`top_k`): Q25 and Q19 both need `05-plan-limits.md` chunk 0, which the top 3 misses. Design and pre-registered criteria in [experiments/top-k.md](experiments/top-k.md).
   2. A clarification rule for Q15 (prompt v5).
 
+## D16. More retrieved chunks (`top_k` = 7): not adopted
+- **Status:** Rejected (2026-12-25). The default stays `top_k` = 3. Design, amendment and criteria: [experiments/top-k.md](experiments/top-k.md), written and merged before any scored run.
+- **Context:** After D15, the two questions that still fail for retrieval reasons are Q25 and Q19: the chunk they need (`05-plan-limits.md` chunk 0, the plans table) is not in the top 3. Everything else already has its expected facts in the top 3.
+- **Decision:** Keep `top_k` = 3. K = 7 fixed one question and broke another, and the hard rule in the criteria says a false-refusal regression is not paid for by a completeness gain.
+- **Step 0 (diagnostic, `top_k` = 10, 1 repetition):** the plans table is at rank 6 for Q25 and rank 7 for Q19; the FAQ sentence "the Free plan has no API access" is not in the top 10 for Q19. The literal rule ("stop if either needs more than 10") was corrected by an amendment before the scored runs (the Q19 facts are two wordings of the same information); K = 7 was the smallest of 5, 7 and 10 that covers both.
+- **Result (three runs, Nova Pro, prompt v4, corpus v1, `top_k` = 7, revised evaluation set):**
+
+| Criterion (fixed before running) | Result | Met |
+| --- | --- | --- |
+| 1. Completeness at least 89.8% | 86.7%, 88.3%, 87.5% (mean 87.5%) with the rule judge; 90.8% if the Q25 `needs_review` answers are counted as correct (see below) | No with the rules, yes after the human label |
+| 2. Q25 and Q19 each complete in at least 12 of 15 | Q25: 14 of 15 after the human label (12 `needs_review`, 2 correct, 1 gap note); **Q19: 0 of 15** | **No** |
+| 3. Groundedness at least 98% per run, Q26 clean | 99.2%, 99.2%, 100%; Q26 had no unsupported claim | Yes |
+| 4. 0 false refusals on answerable questions, Q12 to Q14 declined | Q12 to Q14: 15 of 15 per run. **Q19: 12 false refusals (4 per run)** | **No (hard rule)** |
+| 5. Other questions lose no more than 2 points | The 22 questions that are not Q19 or Q25: 94.8% against 93.6% with `top_k` = 3 | Yes |
+| 6. p95 under 5 s (reported) | p50 0.76 s, p95 1.39 s, max 2.0 s at `top_k` = 7; mean input tokens 1,137 per request (1,403 at `top_k` = 10) | Yes |
+
+- **What happened:**
+  - **Q25 is fixed.** With the plans table in the context it answers "Ledgerly supports webhooks [1]. The Pro and Business plans include webhooks [6]." in every repetition. The rule judge marks it `needs_review` because the ground truth is much longer than what the question asks (it also explains how to register a webhook). Human label (Douglas, 2026-12-25): the answer is correct and complete for the question asked. The evaluation set was not changed; the label is recorded here and in the figures above.
+  - **Q19 got worse.** With 3 chunks it gave the 429 steps plus a gap note; with 7 chunks, 12 of the 15 responses (4 of 5 in every run) were the full refusal "The knowledge base does not contain enough information", although the chunk with the 429 steps and the table row `API access | No` were in the context. Two responses (one in each of two runs) also said the Free plan has an API rate limit, which the judge flagged as contradicted. More context did not give the model more certainty on a question with a false premise; it gave it more conflicting material.
+  - **Unplanned:** Q18 was complete in 15 of 15 responses (with `top_k` = 3 and prompt v4 it had a gap note in 3 of 5 in two runs). Not isolated; an observation.
+- **Lesson:** Retrieval fixed what was a retrieval problem (Q25) and exposed a generation problem that retrieval had hidden (Q19, false premise). The hard rule worked as intended: without it, the +2 to +5 points of completeness (depending on the human label) would have been read as a win while a question went from a note to a full refusal.
+- **Limits:** three runs of one parameter change. The human label on Q25 and the earlier one on Q06 show the rule judge's word-overlap coverage penalising correct short answers; this is the reason to build a completeness judge with a model (not done here; it needs its own validation). The criteria text says "the other 18 questions"; the correct count is 22 (24 minus Q19 and Q25).
+- **Next, one change at a time:**
+  1. A completeness judge with a model for the `needs_review` cases, validated with human labels (Q06 and Q25 already have one) and with answers altered on purpose, and prompt-versioned like j1.
+  2. Q19 as a generation problem: how to answer a question with a false premise whose key fact is a negative ("the Free plan has no API"). It needs the table row in the context, so any prompt change must be tested together with the retrieval it depends on.
+  3. Q15 (clarification rule, prompt v5).
+  4. Retrieval alternatives only if still needed: re-ranking or query rewriting, since the needed chunk is at rank 6 or 7, not far from the top.
+

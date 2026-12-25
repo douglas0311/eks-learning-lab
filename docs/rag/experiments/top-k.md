@@ -90,3 +90,7 @@ All other questions already had every expected fact within their first 2 chunks.
 
 The three scored runs use `run_eval.py --corpus v1 --top-k 7`.
 
+## Result (2026-12-25)
+
+**Not adopted.** Criteria 2 and 4 failed, and criterion 4 is the hard rule: Q19 went from a note to a full refusal in 12 of 15 responses. Q25 was fixed. The full table, the explanation and the next steps are in D16 in [decisions.md](../decisions.md). Raw data: three runs in [`scripts/rag/eval/results/`](../../../scripts/rag/eval/results/README.md).
+
