@@ -137,3 +137,36 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
   - Exact class mapping for completeness (how `correct_partial` on compound questions counts).
   - A judge from another family, and subtler tampered cases (j2).
   - CI thresholds: groundedness run-to-run spread is 0 in three runs, which is not enough runs to set a gate.
+
+## D15. Prompt v4: examples and an ask-count rule for gap notes
+- **Status:** Accepted (2026-12-25). Prompt hash `e9e7f45a6eb4`.
+- **Context:** With prompt v3 and Nova Pro, 33 to 37 of 120 responses per run were correct answers followed by a "Not covered by the knowledge base:" note about something the question did not ask (Q05, Q06, Q16, Q18, Q19, and part of Q02, Q11, Q20). The v3 rule ("never add that sentence for a topic the question did not ask about") was already written, so a stronger rule alone was unlikely to help.
+- **Decision (options A and B together, one prompt change):**
+  1. **Stop rule:** if the context fully answers the question, give the answer and stop. No note, no suggestion to look elsewhere, no remark about what else the knowledge base might contain.
+  2. **Ask-count rule:** before answering, identify the separate things the question asks for (without writing that list). Add the note only when one of those things is not answered by the context, and name only that thing.
+  3. **Three invented examples** from a made-up product, not from the evaluation set (two where nothing is added after a complete answer, one where a two-part question gets a note for the missing part). Using evaluation questions as examples would have measured memorisation.
+- **Alternative left for later (option C):** return the answer as structured output and let the code build the note, so the model no longer decides. It costs a code change, more tokens and a citation re-check, so it is only worth it if v4 had failed.
+- **Success criteria, fixed before running:** completeness at least +8 points over v3 (about 72% or more on average of three runs); groundedness not below the v3 figure; 0% false refusals on answerable questions; Q26 and Q27 keep their note; no internal list leaked into answers.
+- **Result (three runs, Nova Pro, corpus v1, 24 questions x 5):**
+
+| | v3 | v4 |
+| --- | --- | --- |
+| Completeness | 65%, 68%, 64% | 81%, 81%, 83% |
+| Groundedness | 95.8% in all three | 100% in all three |
+| Spurious gap notes | 37, 33, 36 | 13, 13, 10 |
+
+  All five criteria were met. Completeness gained about 16 points, twice the minimum.
+- **Not expected:** Q26 stopped mixing in the Business plan's chat support (0 of 15 responses mention chat, against 15 of 15 with v3). v4 was not designed for it. A likely cause is the stop rule and the example that says not to mention other plans, but this was not isolated, so treat it as an observation.
+- **Still failing, same in all three runs:**
+  - Q19: the answer does not say the Free plan has no API; it adds a note about the Free plan limit.
+  - Q25: the plans table is not in the top 3 chunks (retrieval).
+  - Q06: only the first sentence is given, the steps are missing; probably retrieval as well.
+  - Q15: the answer is now only a "not covered" note instead of a dump of fixes. Both versions fail; neither asks what is not working. A clarification rule is still to be written.
+  - Q18: gap note in 3 of 5 responses in two runs, none in the third.
+- **Method and evidence that v4 was running:** the lab was deployed from `main` with the v4 code, the corpus v1 was uploaded, and `run_eval.py --corpus v1` was run three times in a row. The Lambda logs showed 363 requests with `prompt_version` v4 and `prompt_sha256_12` `e9e7f45a6eb4`. The LLM judge (Haiku, prompt j1) ran 111 calls with 0 invalid replies, at about $0.2. The lab was destroyed afterwards and checked in all regions. Raw data: [`scripts/rag/eval/results/`](../../scripts/rag/eval/results/README.md).
+- **Limits:** three runs of one change, so the size of the gain is reliable but the cause of each effect is not isolated. The groundedness figure depends on a judge validated on simple tampered answers (D14). The invented examples may need rewriting if the corpus changes domain.
+- **Next, one change at a time:**
+  1. `top_k` from 3 to 5 (Q25 and probably Q06 are retrieval problems; a prompt cannot fix them). Same method and criteria set before the run.
+  2. A clarification rule for Q15 (prompt v5).
+  3. Q19 (a question with a false premise whose key fact is "the Free plan has no API").
+
