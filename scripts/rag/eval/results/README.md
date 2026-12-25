@@ -15,6 +15,7 @@ Raw responses of the evaluation runs. One file per run.
 | `nova-micro-prompt-v3-20261218.json` | v1 | 24 | 5 | Nova Micro, prompt v3 (gap note scoped to what the question asks) |
 | `nova-pro-prompt-v3-run1-20261218.json`, `...run2...`, `...run3...` | v1 | 24 | 5 each | Nova Pro, prompt v3, three runs |
 | `baseline-20261225T193816Z.json`, `...T193934Z.json`, `...T194012Z.json` | v1 | 24 | 5 each | Nova Pro, **prompt v4** (`e9e7f45a6eb4`), three consecutive runs on 2026-12-25 with `run_eval.py --corpus v1`, same lab and code. The Lambda logs showed 363 requests with `prompt_version` v4 and that hash (360 from the runs plus 3 manual checks). Like-for-like with the three prompt v3 Nova Pro files above. These files carry no prompt metadata, so the prompt version is recorded here |
+| `baseline-20261225T220835Z.json` | v1 | 24 | 1 | **Diagnostic, not scored.** Nova Pro, prompt v4, `top_k` = 10, one repetition (step 0 of [the top_k experiment](../../../../docs/rag/experiments/top-k.md)). Used to find the rank of the chunks that Q19 and Q25 need. Run with `run_eval.py --corpus v1 --top-k 10 --reps 1` |
 
 ## Format of the direct-invocation files
 
