@@ -124,7 +124,7 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
 - **Decision:**
   1. **Groundedness** (no unsupported or contradicted claim, judged claim by claim) and **completeness** (answers what was asked, no false refusal, no spurious gap note) are reported separately. Groundedness has the higher weight and the stricter target (proposed 98%); completeness keeps 90%.
   2. The rule-based judge keeps measuring completeness. The LLM judge measures groundedness and only runs on answers that have content.
-  3. `tools/metrics.py` will report both numbers; until then they are derived from the judge class counts.
+  3. `tools/metrics.py` will report both numbers; until then they are derived from the judge class counts. (Done: see D18.)
 - **Why:** An invented fact misleads the user; an unneeded note only confuses. Separate numbers show which one fails and let each be fixed and gated on its own. A single combined number would also hide a regression in one behind an improvement in the other.
 - **First numbers (Nova Pro, prompt v3, 3 runs):** groundedness 95.8% in all three runs (only Q26 fails); completeness 65%, 68%, 64%. Details in [slos.md](observability/slos.md).
 - **Evidence that the LLM judge works:**
@@ -209,3 +209,23 @@ Each entry records what was decided, why, and what was left out. Status is `Acce
 - **Limit of the preflight:** it proves that listing works, not that deleting works. If the delete permission is ever removed, the failure would still appear in the middle of the run.
 - **Lesson:** a destructive action must be tested with the same API calls it will use, and its permissions checked before the first real run. The action is safe to repeat, so the half-finished state was recovered by running it again.
 
+## D18. `metrics.py` reports completeness and groundedness; the completeness judge with a model (c1) is postponed
+- **Status:** Accepted (2026-12-26). The trigger for building c1 is a proposal.
+- **Context:** D14 split quality into groundedness and completeness, but `tools/metrics.py` still printed one "quality" number and the two figures were derived by hand from class counts. D14 left two questions open (how `correct_partial` counts; whether a spurious gap note counts against groundedness), and D16 proposed a completeness judge with a model for the `needs_review` cases.
+- **Decision:**
+  1. `metrics.py` reports both numbers. **Completeness** is the share of responses in `correct`, `correct_decline` and `correct_partial` (the same definition as the old "quality", so history stays comparable). **Groundedness** is the share of responses with no unsupported or contradicted claim, read from the LLM judge log (`--llm-log`) and matched by request id. A response that makes no claims (a refusal) counts as grounded. A content answer with no judge verdict is left out and a warning is printed; it is never counted as grounded.
+  2. `needs_review` counts as incomplete and is also shown on its own, with the completeness that would result if all of them were complete (the upper bound).
+  3. The two open questions of D14 are closed: `correct_partial` counts as complete, and gap-note and refusal sentences are not claims (see `agents/sal/context/judge-rules.md`), so a spurious gap note counts against completeness only.
+  4. c1 is postponed (below).
+- **Check:** the tool reproduces the numbers already published, from the real results and judge logs.
+
+| Runs | Completeness | Groundedness |
+| --- | --- | --- |
+| v3, prompt v3 (D14) | 65.0%, 68.3%, 65.8% | 95.8%, 95.8%, 95.8% |
+| v4, prompt v4 (D15) | 85.0%, 85.0%, 87.5% | 100%, 100%, 100% |
+| `top_k` = 7 (D16) | 86.7%, 88.3%, 87.5% | 99.2%, 99.2%, 100% |
+
+- **Why c1 is postponed:** `needs_review` is the only class it would judge, and there are few of them: 0 in the three v4 runs with the current evaluation set, 12 in the `top_k` = 7 runs (all Q25, which already has a human label) and 15 in the v3 runs (all Q15, a question that expects a clarifying question). The upper bound shows the most c1 could change: 0 points on v4 and at most 4.2 points on any single run of the other two. Validating it (30 or more altered answers plus human labels, as D16 describes) costs more than the answers it would judge.
+- **What this does not say:** Q06 also had 5 `needs_review` per run in v4 until the evaluation-set revision of D15. That revision is documented as made after seeing the results, and it is the reason today's v4 count is 0. A judge with a model would have settled Q06 without touching the evaluation set. This is the argument for building c1 later, not for forgetting it.
+- **Trigger (proposed):** build c1 the next time an experiment produces `needs_review` answers that need a human label that does not exist yet (so far Q06 and Q25), or when prompt v5 with the clarification rule lands, because a clarifying question is something the word-overlap rules cannot classify. Its criteria are written down before it runs, as in D16.
+- **Limits:** groundedness needs a judge log, and a log needs AWS and Bedrock, so this number cannot gate CI yet. The limits of D14 still apply: both judges are Claude, the generator is Nova Pro, and the tampered-answer test is a smoke test.

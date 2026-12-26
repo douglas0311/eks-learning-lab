@@ -64,3 +64,10 @@ Code: `tools/llm_judge.py`. Tests: `tests/test_llm_judge.py`. Decision: D13 in t
 ### Not covered yet
 - Q21 vs Q16/Q18 (refusal that still states a key conclusion) needs a different question to the LLM, not groundedness. That would be prompt j2.
 - Calibration against human labels on a larger sample.
+
+## Completeness mapping (D18)
+`tools/metrics.py` turns the classes into the two quality numbers.
+- **Complete:** `correct`, `correct_decline`, `correct_partial`.
+- **Not complete:** `false_refusal`, `answered_with_disclaimer`, `answered_with_gap_note`, `missing_gap_note`, `behavior_mismatch`, `ungrounded_suspected` and `error`.
+- **Unresolved:** `needs_review`. It counts as not complete, and is also printed on its own with the completeness that would result if all of them were complete.
+- **Groundedness is separate.** It comes from the LLM judge log, claim by claim. Gap-note and refusal sentences are not claims, so a spurious gap note lowers completeness and never groundedness. A response with no claims counts as grounded; a content answer with no verdict is left out and reported.

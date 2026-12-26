@@ -52,7 +52,7 @@ In the lab all four layers live in CloudWatch: logs, then metrics, then CloudWat
    - **All groundedness failures are Q26** (the answer adds chat support to the Pro plan, which belongs to Business): 5 of 5 responses in each run. No other question had an unsupported or contradicted claim.
    - Completeness failures are mostly spurious gap notes (Q05, Q06, Q16, Q18, Q19, Q25), plus Q15 (needs a clarifying question) and retrieval on Q25.
    - Targets: groundedness is 2 points under its proposed 98% and fails on one question; completeness is about 25 points under 90%. The next experiment (prompt v4) attacks completeness; Q26 is a separate fix.
-   - `tools/metrics.py` does not compute this split yet; the figures above come from the judge class counts. Making it compute both is pending.
+   - `tools/metrics.py` computes this split since 2026-12-26 (D18). The figures above were first derived from the judge class counts, and the tool reproduces them.
 6. **Second measurement: prompt v4 (2026-12-25).** Same model (Nova Pro), same 24 questions, corpus v1, three runs of 120 responses, judged with the rule judge plus the LLM judge. Counted as complete: `correct`, `correct_decline` and `correct_partial`; not complete: gap notes on answerable questions, `needs_review` and `behavior_mismatch`.
 
 | Metric | v3 (3 runs) | **v4 (3 runs)** |
