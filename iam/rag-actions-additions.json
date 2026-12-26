@@ -148,7 +148,9 @@
         "logs:ListTagsLogGroup",
         "logs:DescribeLogStreams",
         "logs:GetLogEvents",
-        "logs:FilterLogEvents"
+        "logs:FilterLogEvents",
+        "logs:PutMetricFilter",
+        "logs:DeleteMetricFilter"
       ],
       "Resource": [
         "arn:aws:logs:us-east-1:490224159848:log-group:/aws/lambda/rag-interview-lab-*"
@@ -158,10 +160,23 @@
       "Sid": "DescribeLogs",
       "Effect": "Allow",
       "Action": [
-        "logs:DescribeLogGroups"
+        "logs:DescribeLogGroups",
+        "logs:DescribeMetricFilters"
       ],
       "Resource": [
         "*"
+      ]
+    },
+    {
+      "Sid": "LabDashboard",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutDashboard",
+        "cloudwatch:GetDashboard",
+        "cloudwatch:DeleteDashboards"
+      ],
+      "Resource": [
+        "arn:aws:cloudwatch::490224159848:dashboard/rag-interview-lab"
       ]
     },
     {
