@@ -62,5 +62,5 @@ Theory: chain-of-thought, Tree of Thoughts, parameters (such as temperature) by 
 | --- | --- |
 | Pipeline, TRACE, `source_prefix` filter | `modules/knowledge_base_query/`, [pipeline.md](pipeline.md) |
 | 23-question evaluation set and two baselines | `scripts/rag/eval/`, [eval-baseline.md](eval-baseline.md) |
-| Sal v1: deterministic judge | `~/Desktop/Elias/Agents/Sal/` (outside this repo) |
+| Sal: rules judge, LLM groundedness judge, metrics | [`agents/sal/`](../../agents/sal/) |
 | Design of the investigation agent | [agent-design.md](agent-design.md) |

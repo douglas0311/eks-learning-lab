@@ -10,7 +10,7 @@ Sal reads the results of RAG evaluation runs and says, for each question: the cl
 Where it lives: `agents/sal/` in the RAG repo, next to the evaluation set it judges. Run the commands below from `agents/sal/`.
 
 Run: `python3 tools/judge.py <results.json> --eval-set <eval-set.json>`
-Metrics: `python3 tools/metrics.py <results.json> [--compare <older.json>]` (quality, false refusals, retrieval hit, errors, unstable questions)
+Metrics: `python3 tools/metrics.py <results.json> [--llm-log <log.jsonl>] [--compare <older.json>]` (completeness, groundedness, needs_review, false refusals, retrieval hit, errors, unstable questions). Groundedness needs the log written by `run_llm_judge.py`.
 LLM judge (needs boto3 and the `sal-judge` AWS profile, never an admin profile):
 `AWS_PROFILE=sal-judge python3 tools/run_llm_judge.py <results.json> --eval-set <eval-set.json> --dry-run` first (no calls, no cost), then without `--dry-run`. Add `--qids Q26`, `--second-model us.anthropic.claude-sonnet-4-6`, `--max-calls N`.
 Test: `python3 -m unittest discover -s tests -v`
