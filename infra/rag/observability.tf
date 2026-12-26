@@ -9,10 +9,10 @@
 #   - Quality (groundedness, completeness): NOT here. Sal measures it offline on the evaluation set.
 
 locals {
-  trace_group    = module.query.log_group_name
-  metric_ns      = "RagLab"
-  api_stage      = aws_api_gateway_stage.query.stage_name
-  api_name       = aws_api_gateway_rest_api.query.name
+  trace_group = module.query.log_group_name
+  metric_ns   = "RagLab"
+  api_stage   = aws_api_gateway_stage.query.stage_name
+  api_name    = aws_api_gateway_rest_api.query.name
   trace_outcomes = {
     TraceCompleted = "completed"
     TraceSkipped   = "skipped_empty_context"
