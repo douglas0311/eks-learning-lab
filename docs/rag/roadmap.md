@@ -22,9 +22,9 @@ Theory: fine-tuning vs RAG vs prompting.
 - [x] Request ID per query (in the response and in every log line)
 - [x] One structured TRACE line per request, with timings per stage and retrieved chunks
 - [x] Add input and output tokens, and the prompt version, to the TRACE (code done 2026-12-18, deployed) (see [observability/logging-design.md](observability/logging-design.md))
-- [ ] Dashboard: latency, errors, tokens, cost
+- [x] Dashboard: latency, errors, tokens, stage timings (2026-12-26, see [D19](decisions.md)); cost is pending a verified model price
 - [x] SLOs written down ([observability/slos.md](observability/slos.md))
-- [ ] SLIs computed in CloudWatch and SLOs evaluated there
+- [ ] SLIs computed in CloudWatch and SLOs evaluated there (availability and latency SLIs measured 2026-12-26; burn-rate alarms written but not yet tested in a deployed lab; quality stays offline, see D19)
 - [ ] Traces with OpenTelemetry (ADOT layer on Lambda) and X-Ray: a timeline of embedding, retrieval and generation
 
 ### Weeks 3 and 4: evals in CI

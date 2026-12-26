@@ -18,7 +18,16 @@ cases=[('s3:PutObjectTagging','arn:aws:s3:::rag-interview-lab-web-490224159848/i
  ('s3:DeleteObject','arn:aws:s3:::douglas-sre-s3-terraform-state/rag-interview/terraform.tfstate.tflock'),
  ('cloudfront:CreateDistribution','*'),
  ('apigateway:POST','arn:aws:apigateway:us-east-1::/restapis'),
- ('iam:PassRole','arn:aws:iam::490224159848:role/rag-interview-lab-query-role')]
+ ('iam:PassRole','arn:aws:iam::490224159848:role/rag-interview-lab-query-role'),
+ ('logs:PutMetricFilter','arn:aws:logs:us-east-1:490224159848:log-group:/aws/lambda/rag-interview-lab-query'),
+ ('logs:DeleteMetricFilter','arn:aws:logs:us-east-1:490224159848:log-group:/aws/lambda/rag-interview-lab-query'),
+ ('logs:DescribeMetricFilters','*'),
+ ('cloudwatch:PutDashboard','arn:aws:cloudwatch::490224159848:dashboard/rag-interview-lab'),
+ ('cloudwatch:DeleteDashboards','arn:aws:cloudwatch::490224159848:dashboard/rag-interview-lab'),
+ ('cloudwatch:PutMetricAlarm','arn:aws:cloudwatch:us-east-1:490224159848:alarm:rag-interview-lab-latency-p95'),
+ ('cloudwatch:DeleteAlarms','arn:aws:cloudwatch:us-east-1:490224159848:alarm:rag-interview-lab-latency-p95'),
+ ('cloudwatch:TagResource','arn:aws:cloudwatch:us-east-1:490224159848:alarm:rag-interview-lab-latency-p95'),
+ ('cloudwatch:DescribeAlarms','*')]
 failed=False
 for action,resource in cases:
  with tempfile.NamedTemporaryFile(mode='w',suffix='.json') as f:
