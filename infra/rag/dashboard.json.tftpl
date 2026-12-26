@@ -1,0 +1,234 @@
+{
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 2,
+      "properties": {
+        "markdown": "## RAG lab: SLIs\nAvailability and latency come from API Gateway (what the user sees). Outcomes come from the TRACE line. **Quality is not shown here:** Sal measures groundedness and completeness offline on the evaluation set (see slos.md, caveat 1). Low traffic makes percentages noisy: send the evaluation set as synthetic traffic before reading them."
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 2,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Availability: requests and errors (SLO 99%)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "period": 300,
+        "stat": "Sum",
+        "metrics": [
+          [
+            "AWS/ApiGateway",
+            "Count",
+            "ApiName",
+            "${api_name}",
+            "Stage",
+            "${api_stage}",
+            {
+              "label": "requests"
+            }
+          ],
+          [
+            "AWS/ApiGateway",
+            "5XXError",
+            "ApiName",
+            "${api_name}",
+            "Stage",
+            "${api_stage}",
+            {
+              "label": "5XX"
+            }
+          ],
+          [
+            "AWS/ApiGateway",
+            "4XXError",
+            "ApiName",
+            "${api_name}",
+            "Stage",
+            "${api_stage}",
+            {
+              "label": "4XX (bad input)"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 2,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Latency as the user sees it (SLO: p95 under 5000 ms)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "period": 300,
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "5 s",
+              "value": 5000
+            }
+          ]
+        },
+        "metrics": [
+          [
+            "AWS/ApiGateway",
+            "Latency",
+            "ApiName",
+            "${api_name}",
+            "Stage",
+            "${api_stage}",
+            {
+              "stat": "p95",
+              "label": "p95"
+            }
+          ],
+          [
+            "AWS/ApiGateway",
+            "Latency",
+            "ApiName",
+            "${api_name}",
+            "Stage",
+            "${api_stage}",
+            {
+              "stat": "p50",
+              "label": "p50"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 8,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Outcomes from the TRACE line",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "period": 300,
+        "stat": "Sum",
+        "metrics": [
+          [
+            "${ns}",
+            "TraceCompleted",
+            {
+              "label": "completed"
+            }
+          ],
+          [
+            "${ns}",
+            "TraceModelDeclined",
+            {
+              "label": "model declined (not enough information)"
+            }
+          ],
+          [
+            "${ns}",
+            "TraceSkipped",
+            {
+              "label": "skipped (no context found)"
+            }
+          ],
+          [
+            "${ns}",
+            "TraceTruncated",
+            {
+              "label": "truncated"
+            }
+          ],
+          [
+            "${ns}",
+            "TraceError",
+            {
+              "label": "error"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 8,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Lambda: duration and errors (diagnosis)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "period": 300,
+        "metrics": [
+          [
+            "AWS/Lambda",
+            "Duration",
+            "FunctionName",
+            "${fn}",
+            {
+              "stat": "p95",
+              "label": "duration p95 (ms)"
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "${fn}",
+            {
+              "stat": "Sum",
+              "label": "errors",
+              "yAxis": "right"
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Throttles",
+            "FunctionName",
+            "${fn}",
+            {
+              "stat": "Sum",
+              "label": "throttles",
+              "yAxis": "right"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 14,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Tokens by prompt version",
+        "region": "us-east-1",
+        "view": "table",
+        "query": "SOURCE '${trace_group}' | parse @message /\"prompt_version\":\"(?<pv>[^\"]*)\"/ | parse @message /\"input_tokens\":(?<tin>\\d+)/ | parse @message /\"output_tokens\":(?<tout>\\d+)/ | filter ispresent(tin) | stats count(*) as requests, sum(tin) as input_tokens, sum(tout) as output_tokens, avg(tin) as avg_in, avg(tout) as avg_out by pv"
+      }
+    },
+    {
+      "type": "log",
+      "x": 12,
+      "y": 14,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Time per stage (ms): where the latency goes",
+        "region": "us-east-1",
+        "view": "table",
+        "query": "SOURCE '${trace_group}' | parse @message /\"embedding\":(?<emb>[\\d.]+)/ | parse @message /\"retrieval\":(?<ret>[\\d.]+)/ | parse @message /\"generation\":(?<gen>[\\d.]+)/ | parse @message /\"total_ms\":(?<tot>[\\d.]+)/ | filter ispresent(tot) | stats count(*) as requests, pct(emb, 95) as embedding_p95, pct(ret, 95) as retrieval_p95, pct(gen, 95) as generation_p95, pct(tot, 95) as total_p95"
+      }
+    }
+  ]
+}
