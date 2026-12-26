@@ -11,7 +11,7 @@ Take this RAG lab as close to production as a lab allows, and become the person 
 - At least 1 hour a day, 2 hours when possible. Format: 45 minutes of practice, 15 minutes of theory.
 - Progress is measured by deliverables, not by weeks. A week can take longer.
 - The lab is destroyed at the end of every session. Exception: some weeks (for example incidents) keep it up, with a budget alarm in AWS.
-- Every 2 weeks: one LinkedIn post (what I broke, how I detected it, what I learned).
+- Every week (Mondays): one LinkedIn post (what I broke, how I detected it, what I learned).
 - Each session follows [runbook.md](runbook.md); each decision is logged in [decisions.md](decisions.md).
 
 ## Plan and deliverables
@@ -21,7 +21,7 @@ Theory: fine-tuning vs RAG vs prompting.
 
 - [x] Request ID per query (in the response and in every log line)
 - [x] One structured TRACE line per request, with timings per stage and retrieved chunks
-- [x] Add input and output tokens, and the prompt version, to the TRACE (code done 2026-12-18, deploy pending) (see [observability/logging-design.md](observability/logging-design.md))
+- [x] Add input and output tokens, and the prompt version, to the TRACE (code done 2026-12-18, deployed) (see [observability/logging-design.md](observability/logging-design.md))
 - [ ] Dashboard: latency, errors, tokens, cost
 - [x] SLOs written down ([observability/slos.md](observability/slos.md))
 - [ ] SLIs computed in CloudWatch and SLOs evaluated there

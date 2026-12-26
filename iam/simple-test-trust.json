@@ -9,7 +9,10 @@
       "Action": "sts:AssumeRoleWithWebIdentity",
       "Condition": {
         "StringEquals": {
-          "token.actions.githubusercontent.com:sub": "repo:douglas0311@301121501/eks-learning-lab@1345294823:ref:refs/heads/main",
+          "token.actions.githubusercontent.com:sub": [
+            "repo:douglas0311@301121501/eks-learning-lab@1345294823:ref:refs/heads/main",
+            "repo:douglas0311@301121501/agentops-labs@1345294823:ref:refs/heads/main"
+          ],
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
         }
       }
