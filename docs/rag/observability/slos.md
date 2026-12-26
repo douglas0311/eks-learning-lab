@@ -66,6 +66,18 @@ In the lab all four layers live in CloudWatch: logs, then metrics, then CloudWat
    - What still fails, the same in all three runs: Q19 and Q25 (gap note), Q15 (`behavior_mismatch`), Q18 (gap note in 3 of 5 responses in two runs). Q25 and Q19 are retrieval problems (the chunk with the answer is not in the top 3) and need a different experiment than a prompt change; Q06 is not retrieval, the steps are retrieved but not used (see D15 in [decisions.md](../decisions.md)).
 7. **Third measurement: `top_k` = 7 (2026-12-25), not adopted.** Same prompt (v4), model and questions, three runs. Groundedness 99.2%, 99.2% and 100%; completeness 86.7%, 88.3% and 87.5% with the rule judge (about 90.8% if the Q25 answers that the rule judge could not decide are counted as correct, which a person confirmed). It fixed Q25 and broke Q19 (false refusals, 12 of 15), so the default stays at `top_k` = 3 (see D16 in [decisions.md](../decisions.md)). Latency at `top_k` = 7: p95 1.39 s, well under the 5 s objective.
 
+8. **Live SLIs measured for the first time (2026-12-26, prompt v4, Nova Pro).** The dashboard `rag-interview-lab` was deployed with the lab, fed with the evaluation set (120 requests straight to the Lambda) and 48 requests through the public API, and every number was cross-checked against CloudWatch. See D19 in [decisions.md](../decisions.md).
+
+| SLI | Measured | SLO | Note |
+| --- | --- | --- | --- |
+| Availability (API Gateway) | 49 requests, 0 errors of type 5XX or 4XX | 99% | Reads well, but 49 requests cannot show that the SLO holds |
+| Latency (API Gateway) | p50 0.70 s, p95 1.34 s | p95 under 5 s | Same limit on the sample size |
+| Time per stage in the Lambda (p95, 169 requests) | embedding 141 ms, retrieval 178 ms, **generation 935 ms**, total 1135 ms | none | Generation is by far the slowest stage. Stage p95 values do not add up to the total |
+| Tokens (169 requests, all prompt v4) | 135,640 in, 6,855 out; average 803 in, 41 out | none | Answers are short, which keeps generation time low |
+
+   - **Two traffic sources.** The panels built from the TRACE line count all 169 requests; the API Gateway panels count only the 49 that went through the public API. Both are right; read each panel with its source in mind.
+   - **Not measured here:** groundedness and completeness. They stay offline (Sal), as caveat 1 says.
+
 ### Baseline numbers (Sal v1 judge, 5 repetitions per question, top_k = 3)
 
 | Metric | 2026-12-13, corpus v1 (6 docs) | 2026-12-13, corpus v2 (7 docs) |

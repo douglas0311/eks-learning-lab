@@ -31,6 +31,12 @@ Do not copy documents into `~/Desktop/Elias/PDFs` any more. The uploader sends e
    python run_eval.py --corpus v1 --profile NOMBRE_REAL
    ```
    It writes `results/baseline-<UTC time>.json`. If every call fails it stops and writes nothing.
+4b. **Optional: send traffic through the public API** (only when you want to see availability and latency on the dashboard). `run_eval.py` calls the Lambda directly, so those two panels stay empty without this. The site URL is in the summary of the deploy run.
+   ```bash
+   cd ~/Documents/GitHub/eks-learning-lab
+   python3 scripts/rag/api_traffic.py --url https://URL_DEL_SITIO
+   ```
+   Then open the dashboard `rag-interview-lab` in CloudWatch (us-east-1). Metrics take about 5 minutes to show. Do not commit anything from this step.
 5. **Upload corpus v2 (document 07).** Only after step 4 has finished.
    ```bash
    cd ~/Desktop/Elias/rag-uploader
