@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets and keys: never in Git
+.env
+.env.*
+*.key
+*.pem
+credentials*
+
+# Judge run logs (large, reproducible from the eval results)
+logs/
+
+# Old copies of tools from 2026-12-17, not part of the agent
+tests/files.zip
