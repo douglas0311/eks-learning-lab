@@ -74,6 +74,27 @@
       ]
     },
     {
+      "Sid": "SourceBucketListVersions",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucketVersions"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rag-interview-lab-knowledge-source"
+      ]
+    },
+    {
+      "Sid": "SourceObjectVersions",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObjectVersion",
+        "s3:DeleteObjectVersion"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rag-interview-lab-knowledge-source/*"
+      ]
+    },
+    {
       "Sid": "LabLambda",
       "Effect": "Allow",
       "Action": [
