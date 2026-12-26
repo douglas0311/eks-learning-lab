@@ -1,7 +1,7 @@
 name: RAG Checks
 on:
   pull_request:
-    paths: ['infra/rag/**', 'infra/rag-data/**', 'modules/knowledge_base*/**', 'scripts/rag/**', '.github/workflows/rag-*.yml']
+    paths: ['infra/rag/**', 'infra/rag-data/**', 'modules/knowledge_base*/**', 'scripts/rag/**', 'agents/sal/**', '.github/workflows/rag-*.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
           python -m zipfile -c "$GITHUB_WORKSPACE/modules/knowledge_base_lambda/layer/pypdf-layer.zip" "$RUNNER_TEMP/pdf-layer/python"
           python -m unittest discover -s modules/knowledge_base_query/tests -v
           python -m unittest discover -s modules/knowledge_base_lambda/tests -v
+          python -m unittest discover -s agents/sal/tests -v
           bash -n scripts/rag/smoke.sh
           for root in infra/rag-data infra/rag; do
             terraform -chdir="$root" fmt -check

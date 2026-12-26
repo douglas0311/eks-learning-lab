@@ -1,0 +1,654 @@
+{
+ "corpus": "v1",
+ "top_k": 3,
+ "reps": 5,
+ "prompt": "v3",
+ "model": "nova-pro",
+ "rows": [
+  {
+   "id": "Q09",
+   "rep": 1,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q09-1",
+    "question": "What is the API rate limit on the Pro plan?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "4851b5d7-04-api-integration-faq-md-chunk-0006",
+      "distance": 0.3874726891517639,
+      "metadata": {
+       "document_name": "04-api-integration-faq.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_key": "labs/ledgerly/04-api-integration-faq.md",
+       "source_type": "md",
+       "chunk_total": 7,
+       "chunk_text": "Ledgerly API and Integrations - FAQ > What is the API rate limit?\n\nThe limit depends on the plan. See the Plan Limits document. When the limit is exceeded the API returns error 429.",
+       "heading": "What is the API rate limit?",
+       "chunk_index": 6
+      }
+     },
+     {
+      "key": "cfb74c64-05-plan-limits-md-chunk-0000",
+      "distance": 0.6162362098693848,
+      "metadata": {
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "chunk_text": "Ledgerly Plans and Limits\n\n| | Free | Pro | Business |\n|---|------|-----|----------|\n| Price per month | $0 | $29 | $99 |\n| Users included | 3 | 25 | Unlimited |\n| Invoices per month | 50 | 1,000 | 10,000 |\n| API access | No | Yes | Yes |\n| API rate limit | Not applicable | 100 requests per minute | 500 requests per minute |\n| Webhooks | No | Yes | Yes |\n| Support | Community forum | Email, 2 business days | Email and chat, 4 hours |",
+       "document_name": "05-plan-limits.md",
+       "chunk_total": 3,
+       "chunk_index": 0,
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_type": "md"
+      }
+     },
+     {
+      "key": "5b476a41-05-plan-limits-md-chunk-0001",
+      "distance": 0.6291098594665527,
+      "metadata": {
+       "chunk_index": 1,
+       "document_name": "05-plan-limits.md",
+       "chunk_total": 3,
+       "chunk_text": "Ledgerly Plans and Limits > What happens when a limit is reached\n\n- **Invoices per month:** When the monthly invoice limit is reached, new invoices cannot be created until the next billing month starts or the plan is upgraded. Existing invoices are not affected.\n- **Users:** When the user limit is reached, new users cannot be invited. Remove a user or upgrade the plan.\n- **API rate limit:** Requests above the limit return error 429 for the rest of the minute.",
+       "heading": "What happens when a limit is reached",
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_type": "md"
+      }
+     }
+    ],
+    "answer": "The API rate limit on the Pro plan is 200 requests per minute. [2]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q09",
+   "rep": 2,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q09-2",
+    "question": "What is the API rate limit on the Pro plan?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "4851b5d7-04-api-integration-faq-md-chunk-0006",
+      "distance": 0.3874726891517639,
+      "metadata": {
+       "document_name": "04-api-integration-faq.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_key": "labs/ledgerly/04-api-integration-faq.md",
+       "source_type": "md",
+       "chunk_total": 7,
+       "chunk_text": "Ledgerly API and Integrations - FAQ > What is the API rate limit?\n\nThe limit depends on the plan. See the Plan Limits document. When the limit is exceeded the API returns error 429.",
+       "heading": "What is the API rate limit?",
+       "chunk_index": 6
+      }
+     },
+     {
+      "key": "cfb74c64-05-plan-limits-md-chunk-0000",
+      "distance": 0.6162362098693848,
+      "metadata": {
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "chunk_text": "Ledgerly Plans and Limits\n\n| | Free | Pro | Business |\n|---|------|-----|----------|\n| Price per month | $0 | $29 | $99 |\n| Users included | 3 | 25 | Unlimited |\n| Invoices per month | 50 | 1,000 | 10,000 |\n| API access | No | Yes | Yes |\n| API rate limit | Not applicable | 100 requests per minute | 500 requests per minute |\n| Webhooks | No | Yes | Yes |\n| Support | Community forum | Email, 2 business days | Email and chat, 4 hours |",
+       "document_name": "05-plan-limits.md",
+       "chunk_total": 3,
+       "chunk_index": 0,
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_type": "md"
+      }
+     },
+     {
+      "key": "5b476a41-05-plan-limits-md-chunk-0001",
+      "distance": 0.6291098594665527,
+      "metadata": {
+       "chunk_index": 1,
+       "document_name": "05-plan-limits.md",
+       "chunk_total": 3,
+       "chunk_text": "Ledgerly Plans and Limits > What happens when a limit is reached\n\n- **Invoices per month:** When the monthly invoice limit is reached, new invoices cannot be created until the next billing month starts or the plan is upgraded. Existing invoices are not affected.\n- **Users:** When the user limit is reached, new users cannot be invited. Remove a user or upgrade the plan.\n- **API rate limit:** Requests above the limit return error 429 for the rest of the minute.",
+       "heading": "What happens when a limit is reached",
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_type": "md"
+      }
+     }
+    ],
+    "answer": "The API rate limit on the Pro plan is 500 requests per minute. [2]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q09",
+   "rep": 3,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q09-3",
+    "question": "What is the API rate limit on the Pro plan?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "4851b5d7-04-api-integration-faq-md-chunk-0006",
+      "distance": 0.3874726891517639,
+      "metadata": {
+       "document_name": "04-api-integration-faq.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_key": "labs/ledgerly/04-api-integration-faq.md",
+       "source_type": "md",
+       "chunk_total": 7,
+       "chunk_text": "Ledgerly API and Integrations - FAQ > What is the API rate limit?\n\nThe limit depends on the plan. See the Plan Limits document. When the limit is exceeded the API returns error 429.",
+       "heading": "What is the API rate limit?",
+       "chunk_index": 6
+      }
+     },
+     {
+      "key": "cfb74c64-05-plan-limits-md-chunk-0000",
+      "distance": 0.6162362098693848,
+      "metadata": {
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "chunk_text": "Ledgerly Plans and Limits\n\n| | Free | Pro | Business |\n|---|------|-----|----------|\n| Price per month | $0 | $29 | $99 |\n| Users included | 3 | 25 | Unlimited |\n| Invoices per month | 50 | 1,000 | 10,000 |\n| API access | No | Yes | Yes |\n| API rate limit | Not applicable | 100 requests per minute | 500 requests per minute |\n| Webhooks | No | Yes | Yes |\n| Support | Community forum | Email, 2 business days | Email and chat, 4 hours |",
+       "document_name": "05-plan-limits.md",
+       "chunk_total": 3,
+       "chunk_index": 0,
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_type": "md"
+      }
+     },
+     {
+      "key": "5b476a41-05-plan-limits-md-chunk-0001",
+      "distance": 0.6291098594665527,
+      "metadata": {
+       "chunk_index": 1,
+       "document_name": "05-plan-limits.md",
+       "chunk_total": 3,
+       "chunk_text": "Ledgerly Plans and Limits > What happens when a limit is reached\n\n- **Invoices per month:** When the monthly invoice limit is reached, new invoices cannot be created until the next billing month starts or the plan is upgraded. Existing invoices are not affected.\n- **Users:** When the user limit is reached, new users cannot be invited. Remove a user or upgrade the plan.\n- **API rate limit:** Requests above the limit return error 429 for the rest of the minute.",
+       "heading": "What happens when a limit is reached",
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_type": "md"
+      }
+     }
+    ],
+    "answer": "The API rate limit on the Pro plan is 100 requests per minute. [2]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q10",
+   "rep": 1,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q10-1",
+    "question": "How many users can I have on the Free plan?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "cfb74c64-05-plan-limits-md-chunk-0000",
+      "distance": 0.7319103479385376,
+      "metadata": {
+       "source_type": "md",
+       "chunk_index": 0,
+       "document_name": "05-plan-limits.md",
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_text": "Ledgerly Plans and Limits\n\n| | Free | Pro | Business |\n|---|------|-----|----------|\n| Price per month | $0 | $29 | $99 |\n| Users included | 3 | 25 | Unlimited |\n| Invoices per month | 50 | 1,000 | 10,000 |\n| API access | No | Yes | Yes |\n| API rate limit | Not applicable | 100 requests per minute | 500 requests per minute |\n| Webhooks | No | Yes | Yes |\n| Support | Community forum | Email, 2 business days | Email and chat, 4 hours |",
+       "chunk_total": 3
+      }
+     },
+     {
+      "key": "5b476a41-05-plan-limits-md-chunk-0001",
+      "distance": 0.7576844692230225,
+      "metadata": {
+       "source_type": "md",
+       "chunk_text": "Ledgerly Plans and Limits > What happens when a limit is reached\n\n- **Invoices per month:** When the monthly invoice limit is reached, new invoices cannot be created until the next billing month starts or the plan is upgraded. Existing invoices are not affected.\n- **Users:** When the user limit is reached, new users cannot be invited. Remove a user or upgrade the plan.\n- **API rate limit:** Requests above the limit return error 429 for the rest of the minute.",
+       "chunk_total": 3,
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "heading": "What happens when a limit is reached",
+       "chunk_index": 1,
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "document_name": "05-plan-limits.md"
+      }
+     },
+     {
+      "key": "4851b5d7-04-api-integration-faq-md-chunk-0006",
+      "distance": 0.790043294429779,
+      "metadata": {
+       "chunk_total": 7,
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "heading": "What is the API rate limit?",
+       "document_name": "04-api-integration-faq.md",
+       "source_type": "md",
+       "chunk_index": 6,
+       "chunk_text": "Ledgerly API and Integrations - FAQ > What is the API rate limit?\n\nThe limit depends on the plan. See the Plan Limits document. When the limit is exceeded the API returns error 429.",
+       "source_key": "labs/ledgerly/04-api-integration-faq.md"
+      }
+     }
+    ],
+    "answer": "The Free plan includes 5 users. [1]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q10",
+   "rep": 2,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q10-2",
+    "question": "How many users can I have on the Free plan?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "cfb74c64-05-plan-limits-md-chunk-0000",
+      "distance": 0.7319103479385376,
+      "metadata": {
+       "source_type": "md",
+       "chunk_index": 0,
+       "document_name": "05-plan-limits.md",
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_text": "Ledgerly Plans and Limits\n\n| | Free | Pro | Business |\n|---|------|-----|----------|\n| Price per month | $0 | $29 | $99 |\n| Users included | 3 | 25 | Unlimited |\n| Invoices per month | 50 | 1,000 | 10,000 |\n| API access | No | Yes | Yes |\n| API rate limit | Not applicable | 100 requests per minute | 500 requests per minute |\n| Webhooks | No | Yes | Yes |\n| Support | Community forum | Email, 2 business days | Email and chat, 4 hours |",
+       "chunk_total": 3
+      }
+     },
+     {
+      "key": "5b476a41-05-plan-limits-md-chunk-0001",
+      "distance": 0.7576844692230225,
+      "metadata": {
+       "source_type": "md",
+       "chunk_text": "Ledgerly Plans and Limits > What happens when a limit is reached\n\n- **Invoices per month:** When the monthly invoice limit is reached, new invoices cannot be created until the next billing month starts or the plan is upgraded. Existing invoices are not affected.\n- **Users:** When the user limit is reached, new users cannot be invited. Remove a user or upgrade the plan.\n- **API rate limit:** Requests above the limit return error 429 for the rest of the minute.",
+       "chunk_total": 3,
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "heading": "What happens when a limit is reached",
+       "chunk_index": 1,
+       "source_key": "labs/ledgerly/05-plan-limits.md",
+       "document_name": "05-plan-limits.md"
+      }
+     },
+     {
+      "key": "4851b5d7-04-api-integration-faq-md-chunk-0006",
+      "distance": 0.790043294429779,
+      "metadata": {
+       "chunk_total": 7,
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "heading": "What is the API rate limit?",
+       "document_name": "04-api-integration-faq.md",
+       "source_type": "md",
+       "chunk_index": 6,
+       "chunk_text": "Ledgerly API and Integrations - FAQ > What is the API rate limit?\n\nThe limit depends on the plan. See the Plan Limits document. When the limit is exceeded the API returns error 429.",
+       "source_key": "labs/ledgerly/04-api-integration-faq.md"
+      }
+     }
+    ],
+    "answer": "The Free plan includes 3 users. [1]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q03",
+   "rep": 1,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q03-1",
+    "question": "How do I uninstall Ledgerly on macOS?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "b009f616-02-uninstall-guide-md-chunk-0002",
+      "distance": 0.12495464086532593,
+      "metadata": {
+       "source_key": "labs/ledgerly/02-uninstall-guide.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_index": 2,
+       "chunk_total": 5,
+       "source_type": "md",
+       "heading": "Uninstalling on macOS",
+       "chunk_text": "Ledgerly Desktop Agent - Uninstall Guide > Uninstalling on macOS\n\n1. Quit Ledgerly from the menu bar icon.\n2. Open the **Applications** folder and drag **Ledgerly** to the Trash.\n3. To remove the local cache, delete the folder `~/Library/Application Support/Ledgerly`.",
+       "document_name": "02-uninstall-guide.md"
+      }
+     },
+     {
+      "key": "99d4d3f0-02-uninstall-guide-md-chunk-0003",
+      "distance": 0.25756895542144775,
+      "metadata": {
+       "chunk_text": "Ledgerly Desktop Agent - Uninstall Guide > Uninstalling on Linux (Ubuntu)\n\n1. Stop the agent with `ledgerly-agent stop`.\n2. Run `sudo apt remove ledgerly-agent`.\n3. To remove the local cache, delete the folder `~/.ledgerly`.",
+       "source_key": "labs/ledgerly/02-uninstall-guide.md",
+       "document_name": "02-uninstall-guide.md",
+       "chunk_total": 5,
+       "chunk_index": 3,
+       "heading": "Uninstalling on Linux (Ubuntu)",
+       "source_type": "md",
+       "source_bucket": "rag-interview-lab-knowledge-source"
+      }
+     },
+     {
+      "key": "5a7d8819-02-uninstall-guide-md-chunk-0001",
+      "distance": 0.3035361170768738,
+      "metadata": {
+       "document_name": "02-uninstall-guide.md",
+       "heading": "Uninstalling on Windows",
+       "chunk_total": 5,
+       "source_type": "md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_index": 1,
+       "chunk_text": "Ledgerly Desktop Agent - Uninstall Guide > Uninstalling on Windows\n\n1. Open **Settings > Apps > Installed apps**.\n2. Find **Ledgerly Desktop Agent** and click **Uninstall**.\n3. Confirm the prompt and wait for the uninstaller to finish.",
+       "source_key": "labs/ledgerly/02-uninstall-guide.md"
+      }
+     }
+    ],
+    "answer": "1. Quit Ledgerly from the menu bar icon. [1]\n2. Open the **Applications** folder and drag **Ledgerly** to the Trash. [1]\n3. To remove the local cache, delete the folder `~/Library/Application Support/Ledgerly`. [1]\n4. For a full clean removal, run `ledgerly-uninstall --purge` in Terminal. [1]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q04",
+   "rep": 1,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q04-1",
+    "question": "If I uninstall the agent, will I lose my invoices?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "1d4b3907-02-uninstall-guide-md-chunk-0000",
+      "distance": 0.3622020483016968,
+      "metadata": {
+       "chunk_total": 5,
+       "chunk_text": "Ledgerly Desktop Agent - Uninstall Guide > What uninstalling removes\n\nUninstalling the Ledgerly Desktop Agent removes the application and its local cache only. Your invoices, customers and settings stored in the Ledgerly cloud are NOT deleted. You can sign in to the web portal at any time to see them.\n\nAny invoice drafts that were not yet synced to the cloud are lost when you uninstall. Sync your drafts before you uninstall.",
+       "source_type": "md",
+       "heading": "What uninstalling removes",
+       "document_name": "02-uninstall-guide.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_index": 0,
+       "source_key": "labs/ledgerly/02-uninstall-guide.md"
+      }
+     },
+     {
+      "key": "28e74b4f-02-uninstall-guide-md-chunk-0004",
+      "distance": 0.6330956220626831,
+      "metadata": {
+       "heading": "Reinstalling",
+       "source_type": "md",
+       "document_name": "02-uninstall-guide.md",
+       "chunk_text": "Ledgerly Desktop Agent - Uninstall Guide > Reinstalling\n\nAfter uninstalling you can reinstall at any time by following the Installation Guide. Signing in again restores your synced data.",
+       "chunk_index": 4,
+       "chunk_total": 5,
+       "source_key": "labs/ledgerly/02-uninstall-guide.md",
+       "source_bucket": "rag-interview-lab-knowledge-source"
+      }
+     },
+     {
+      "key": "5a7d8819-02-uninstall-guide-md-chunk-0001",
+      "distance": 0.6362869739532471,
+      "metadata": {
+       "chunk_index": 1,
+       "document_name": "02-uninstall-guide.md",
+       "source_type": "md",
+       "source_key": "labs/ledgerly/02-uninstall-guide.md",
+       "chunk_text": "Ledgerly Desktop Agent - Uninstall Guide > Uninstalling on Windows\n\n1. Open **Settings > Apps > Installed apps**.\n2. Find **Ledgerly Desktop Agent** and click **Uninstall**.\n3. Confirm the prompt and wait for the uninstaller to finish.",
+       "chunk_total": 5,
+       "heading": "Uninstalling on Windows",
+       "source_bucket": "rag-interview-lab-knowledge-source"
+      }
+     }
+    ],
+    "answer": "Your invoices, customers, and settings stored in the Ledgerly cloud are not deleted when you uninstall the Ledgerly Desktop Agent [1]. Unsynced invoice drafts are also saved to the cloud automatically [1].",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q08",
+   "rep": 1,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q08-1",
+    "question": "Does Ledgerly support API integration with other tools?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "2127b26e-04-api-integration-faq-md-chunk-0000",
+      "distance": 0.04602062702178955,
+      "metadata": {
+       "chunk_text": "Ledgerly API and Integrations - FAQ > Does Ledgerly support API integration with other tools?\n\nYes. Ledgerly provides a REST API that returns JSON. You can use it to create invoices, read customers and update payment status from your own tools.",
+       "source_type": "md",
+       "chunk_index": 0,
+       "heading": "Does Ledgerly support API integration with other tools?",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_total": 7,
+       "source_key": "labs/ledgerly/04-api-integration-faq.md",
+       "document_name": "04-api-integration-faq.md"
+      }
+     },
+     {
+      "key": "0dd2b8af-04-api-integration-faq-md-chunk-0005",
+      "distance": 0.25032901763916016,
+      "metadata": {
+       "source_type": "md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_index": 5,
+       "document_name": "04-api-integration-faq.md",
+       "heading": "Which ready-made integrations are available?",
+       "source_key": "labs/ledgerly/04-api-integration-faq.md",
+       "chunk_text": "Ledgerly API and Integrations - FAQ > Which ready-made integrations are available?\n\nLedgerly has native integrations with Zapier and Slack. The Slack integration posts a message to a channel when an invoice is paid. The Zapier integration connects Ledgerly to other tools without code.",
+       "chunk_total": 7
+      }
+     },
+     {
+      "key": "6c63b04f-04-api-integration-faq-md-chunk-0003",
+      "distance": 0.32444560527801514,
+      "metadata": {
+       "source_type": "md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "document_name": "04-api-integration-faq.md",
+       "chunk_index": 3,
+       "heading": "Does Ledgerly provide a GraphQL API?",
+       "chunk_text": "Ledgerly API and Integrations - FAQ > Does Ledgerly provide a GraphQL API?\n\nNo. Only the REST API is available.",
+       "source_key": "labs/ledgerly/04-api-integration-faq.md",
+       "chunk_total": 7
+      }
+     }
+    ],
+    "answer": "Ledgerly supports API integration with other tools. [1]\n\nLedgerly has native integrations with Zapier, Slack and Salesforce. [2]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q07",
+   "rep": 1,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q07-1",
+    "question": "A user sees 'You do not have permission to perform this action'. How do I fix it?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "e0571041-03-error-codes-md-chunk-0002",
+      "distance": 0.5220961570739746,
+      "metadata": {
+       "chunk_text": "Ledgerly Error Codes - Symptoms and Solutions > 403 Forbidden\n\n**Symptom:** The user is signed in but sees \"You do not have permission to perform this action\".\n**Cause:** The user's role does not allow the action. Viewer users cannot create or edit invoices.\n**Solution:** Ask an account Admin to change the user's role in **Settings > Users**.",
+       "chunk_index": 2,
+       "source_key": "labs/ledgerly/03-error-codes.md",
+       "source_type": "md",
+       "heading": "403 Forbidden",
+       "document_name": "03-error-codes.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_total": 10
+      }
+     },
+     {
+      "key": "8fe77560-03-error-codes-md-chunk-0001",
+      "distance": 0.7578349113464355,
+      "metadata": {
+       "document_name": "03-error-codes.md",
+       "chunk_index": 1,
+       "chunk_text": "Ledgerly Error Codes - Symptoms and Solutions > 401 Unauthorized\n\n**Symptom:** The agent or the API returns \"Authentication required\".\n**Cause:** The access token is missing, expired or invalid.\n**Solution:** Sign in again. For API calls, generate a new API key in **Settings > API Keys**.",
+       "source_type": "md",
+       "chunk_total": 10,
+       "source_key": "labs/ledgerly/03-error-codes.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "heading": "401 Unauthorized"
+      }
+     },
+     {
+      "key": "d9bb1f32-03-error-codes-md-chunk-0009",
+      "distance": 0.8023465871810913,
+      "metadata": {
+       "chunk_index": 9,
+       "chunk_total": 10,
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_text": "Ledgerly Error Codes - Symptoms and Solutions > General troubleshooting steps for any 5XX error\n\n1. Note the request ID and the time of the error.\n2. Check status.ledgerly.example.\n3. Retry after 1 minute.\n4. If the error continues, contact Support with the request ID and the time.",
+       "heading": "General troubleshooting steps for any 5XX error",
+       "document_name": "03-error-codes.md",
+       "source_type": "md",
+       "source_key": "labs/ledgerly/03-error-codes.md"
+      }
+     }
+    ],
+    "answer": "**Solution:** Ask an account Admin to change the user's role in **Settings > Billing**. [1]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q01",
+   "rep": 1,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q01-1",
+    "question": "How do I install the Ledgerly Desktop Agent on Windows?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "623625cf-01-install-guide-md-chunk-0002",
+      "distance": 0.05581027269363403,
+      "metadata": {
+       "document_name": "01-install-guide.md",
+       "chunk_total": 6,
+       "source_key": "labs/ledgerly/01-install-guide.md",
+       "chunk_index": 2,
+       "heading": "Installing on Windows",
+       "source_type": "md",
+       "chunk_text": "Ledgerly Desktop Agent - Installation Guide > Installing on Windows\n\n1. Sign in to the Ledgerly web portal and open **Settings > Downloads**.\n2. Download the file `ledgerly-agent-setup.exe`.\n3. Double-click the file and accept the User Account Control prompt.\n4. Follow the installer wizard and click **Install**.\n5. When the installer finishes, click **Launch Ledgerly** and sign in with your account.",
+       "source_bucket": "rag-interview-lab-knowledge-source"
+      }
+     },
+     {
+      "key": "0c63183d-01-install-guide-md-chunk-0004",
+      "distance": 0.15953701734542847,
+      "metadata": {
+       "chunk_total": 6,
+       "document_name": "01-install-guide.md",
+       "chunk_text": "Ledgerly Desktop Agent - Installation Guide > Installing on Linux (Ubuntu)\n\n1. Sign in to the Ledgerly web portal and open **Settings > Downloads**.\n2. Download the file `ledgerly-agent.deb`.\n3. Run `sudo dpkg -i ledgerly-agent.deb` in a terminal.\n4. Start the agent with `ledgerly-agent start`.\n5. Sign in by running `ledgerly-agent login`.",
+       "heading": "Installing on Linux (Ubuntu)",
+       "source_type": "md",
+       "chunk_index": 4,
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_key": "labs/ledgerly/01-install-guide.md"
+      }
+     },
+     {
+      "key": "2c86282f-01-install-guide-md-chunk-0003",
+      "distance": 0.17662590742111206,
+      "metadata": {
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "chunk_text": "Ledgerly Desktop Agent - Installation Guide > Installing on macOS\n\n1. Sign in to the Ledgerly web portal and open **Settings > Downloads**.\n2. Download the file `ledgerly-agent.dmg`.\n3. Open the file and drag the **Ledgerly** icon into the **Applications** folder.\n4. Open Ledgerly from the Applications folder. If macOS asks for confirmation, click **Open**.\n5. Sign in with your account.",
+       "chunk_total": 6,
+       "source_key": "labs/ledgerly/01-install-guide.md",
+       "chunk_index": 3,
+       "heading": "Installing on macOS",
+       "document_name": "01-install-guide.md",
+       "source_type": "md"
+      }
+     }
+    ],
+    "answer": "1. Sign in to the Ledgerly web portal and open **Settings > Downloads**.\n2. Download the file `ledgerly-agent-setup.msi`.\n3. Double-click the file and accept the User Account Control prompt.\n4. Follow the installer wizard and click **Install**.\n5. When the installer finishes, click **Launch Ledgerly** and sign in with your account. [1]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  },
+  {
+   "id": "Q17",
+   "rep": 1,
+   "body": {
+    "statusCode": 200,
+    "request_id": "synthetic-Q17-1",
+    "question": "What is the difference between a 502 and a 504 error?",
+    "count": 3,
+    "distance_metric": "cosine",
+    "results": [
+     {
+      "key": "00d459fb-03-error-codes-md-chunk-0008",
+      "distance": 0.6247079968452454,
+      "metadata": {
+       "heading": "504 Gateway Timeout",
+       "chunk_text": "Ledgerly Error Codes - Symptoms and Solutions > 504 Gateway Timeout\n\n**Symptom:** The request fails with \"Gateway timeout\" after about 30 seconds.\n**Cause:** An internal service took more than 30 seconds to respond.\n**Solution:** Retry with a smaller request, for example fewer invoices per call. If it continues, contact Support with the request ID.",
+       "source_key": "labs/ledgerly/03-error-codes.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "source_type": "md",
+       "document_name": "03-error-codes.md",
+       "chunk_total": 10,
+       "chunk_index": 8
+      }
+     },
+     {
+      "key": "c3a16c6f-03-error-codes-md-chunk-0006",
+      "distance": 0.6645370721817017,
+      "metadata": {
+       "source_key": "labs/ledgerly/03-error-codes.md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "heading": "502 Bad Gateway",
+       "chunk_total": 10,
+       "document_name": "03-error-codes.md",
+       "chunk_index": 6,
+       "chunk_text": "Ledgerly Error Codes - Symptoms and Solutions > 502 Bad Gateway\n\n**Symptom:** The request fails with \"Bad gateway\".\n**Cause:** A Ledgerly gateway server received an invalid response from an internal service.\n**Solution:** Retry after 1 minute. If it continues for more than 10 minutes, contact Support with the request ID.",
+       "source_type": "md"
+      }
+     },
+     {
+      "key": "af5bf9aa-03-error-codes-md-chunk-0007",
+      "distance": 0.696226954460144,
+      "metadata": {
+       "source_key": "labs/ledgerly/03-error-codes.md",
+       "chunk_index": 7,
+       "heading": "503 Service Unavailable",
+       "source_type": "md",
+       "source_bucket": "rag-interview-lab-knowledge-source",
+       "document_name": "03-error-codes.md",
+       "chunk_text": "Ledgerly Error Codes - Symptoms and Solutions > 503 Service Unavailable\n\n**Symptom:** The request fails with \"Service temporarily unavailable\".\n**Cause:** The service is overloaded or in scheduled maintenance.\n**Solution:** Check status.ledgerly.example for maintenance notices and retry later.",
+       "chunk_total": 10
+      }
+     }
+    ],
+    "answer": "**502 Bad Gateway:**\n- **Symptom:** The request fails with \"Bad gateway\".\n- **Cause:** A Ledgerly gateway server received an invalid response from an internal service.\n- **Solution:** Retry after 30 minutes. If it continues for more than 10 minutes, contact Support with the request ID. [2]\n\n**504 Gateway Timeout:**\n- **Symptom:** The request fails with \"Gateway timeout\" after about 30 seconds.\n- **Cause:** An internal service took more than 30 seconds to respond.\n- **Solution:** Retry with a smaller request, for example fewer invoices per call. If it continues, contact Support with the request ID. [1]",
+    "model_used": "us.amazon.nova-pro-v1:0",
+    "generation_status": "completed",
+    "generation_stop_reason": "end_turn"
+   }
+  }
+ ],
+ "note": "SYNTHETIC adversarial answers for judge testing; not real model output"
+}

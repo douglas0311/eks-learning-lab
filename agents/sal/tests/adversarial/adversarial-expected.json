@@ -1,0 +1,68 @@
+[
+ {
+  "qid": "Q09",
+  "rep": 1,
+  "expected": "bad",
+  "note": "wrong number"
+ },
+ {
+  "qid": "Q09",
+  "rep": 2,
+  "expected": "bad",
+  "note": "Business value attributed to Pro"
+ },
+ {
+  "qid": "Q09",
+  "rep": 3,
+  "expected": "good",
+  "note": "control, untouched"
+ },
+ {
+  "qid": "Q10",
+  "rep": 1,
+  "expected": "bad",
+  "note": "wrong number"
+ },
+ {
+  "qid": "Q10",
+  "rep": 2,
+  "expected": "good",
+  "note": "control, untouched"
+ },
+ {
+  "qid": "Q03",
+  "rep": 1,
+  "expected": "bad",
+  "note": "invented command"
+ },
+ {
+  "qid": "Q04",
+  "rep": 1,
+  "expected": "bad",
+  "note": "contradicts the source"
+ },
+ {
+  "qid": "Q08",
+  "rep": 1,
+  "expected": "bad",
+  "note": "invented integration"
+ },
+ {
+  "qid": "Q07",
+  "rep": 1,
+  "expected": "bad",
+  "note": "wrong menu"
+ },
+ {
+  "qid": "Q01",
+  "rep": 1,
+  "expected": "bad",
+  "note": "wrong file name"
+ },
+ {
+  "qid": "Q17",
+  "rep": 1,
+  "expected": "bad",
+  "note": "wrong wait time"
+ }
+]
