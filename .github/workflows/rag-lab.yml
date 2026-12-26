@@ -61,6 +61,12 @@ jobs:
         run: |
           test "$(aws sts get-caller-identity --query Account --output text)" = 490224159848
           test "$(aws s3api get-bucket-versioning --bucket "$STATE_BUCKET" --query Status --output text)" = Enabled
+      - name: Preflight for destroy-all
+        if: inputs.action == 'destroy-all'
+        run: |
+          # Fail before anything is destroyed if the role cannot list object versions.
+          # A failure later would leave the source bucket without its security settings.
+          aws s3api list-object-versions --bucket rag-interview-lab-knowledge-source --max-items 1 > /dev/null
       - name: Prepare source bucket
         if: inputs.action == 'plan' || inputs.action == 'deploy'
         env:

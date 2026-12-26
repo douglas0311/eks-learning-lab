@@ -10,6 +10,8 @@ cases=[('s3:PutObjectTagging','arn:aws:s3:::rag-interview-lab-web-490224159848/i
  ('s3:GetObjectTagging','arn:aws:s3:::rag-interview-lab-web-490224159848/index.html'),
  ('s3:DeleteObjectTagging','arn:aws:s3:::rag-interview-lab-web-490224159848/index.html'),
  ('s3:GetReplicationConfiguration','arn:aws:s3:::rag-interview-lab-knowledge-source'),
+ ('s3:ListBucketVersions','arn:aws:s3:::rag-interview-lab-knowledge-source'),
+ ('s3:DeleteObjectVersion','arn:aws:s3:::rag-interview-lab-knowledge-source/labs/ledgerly/01-getting-started.md'),
  ('lambda:CreateFunction','arn:aws:lambda:us-east-1:490224159848:function:rag-interview-lab-query'),
  ('s3vectors:CreateVectorBucket','arn:aws:s3vectors:us-east-1:490224159848:bucket/rag-interview-lab-vectors'),
  ('s3:PutObject','arn:aws:s3:::douglas-sre-s3-terraform-state/rag-interview/terraform.tfstate'),
