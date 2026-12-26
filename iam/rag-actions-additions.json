@@ -180,6 +180,30 @@
       ]
     },
     {
+      "Sid": "LabAlarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:TagResource",
+        "cloudwatch:UntagResource",
+        "cloudwatch:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:cloudwatch:us-east-1:490224159848:alarm:rag-interview-lab-*"
+      ]
+    },
+    {
+      "Sid": "DescribeAlarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms"
+      ],
+      "Resource": [
+        "*"
+      ]
+    },
+    {
       "Sid": "Vectors",
       "Effect": "Allow",
       "Action": [
